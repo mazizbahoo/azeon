@@ -1,0 +1,200 @@
+---
+title: Introduction to the Millennium Prize
+description: The story of a $1,000,000 question that has stumped every mathematician and computer scientist alive — and why one student decided to document the journey of understanding it.
+sidebar_position: 1
+tags: [foundations, p-vs-np, millennium-prize, beginners]
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+# Introduction to the Millennium Prize
+
+> *"If $\mathcal{P}$ equals $\mathcal{NP}$, then the world would be a profoundly different place."*
+> — Scott Aaronson, Computational Complexity Theorist
+
+---
+
+## A Prize Nobody Has Claimed
+
+In the year 2000, a private foundation called the **Clay Mathematics Institute** made a list of **seven of the most important unsolved problems in mathematics**. These problems had survived decades of effort from some of the best mathematicians on Earth.
+
+They called them the **Millennium Prize Problems**, and they put a **\$1,000,000 bounty** on each one.
+
+Two and a half decades have passed since that announcement. Six of those problems remain completely unsolved. One was solved — by a Russian mathematician named Grigori Perelman, who famously **turned down the money** because he didn't care about it.
+
+The problem we care about, **P versus NP**, is still unsolved.
+
+:::info What is the Clay Mathematics Institute?
+The Clay Mathematics Institute (CMI) is a non-profit organization founded in 1998 by businessman Landon T. Clay and mathematician Arthur Jaffe. Its mission is to increase and disseminate mathematical knowledge. The Millennium Prize Problems were announced on May 24, 2000, at a conference in Paris.
+:::
+
+---
+
+## So What Exactly Is P vs NP?
+
+Here is the core question. Mathematicians write it like this:
+
+$$
+\mathcal{P} \stackrel{?}{=} \mathcal{NP}
+$$
+
+In plain English, the question mark above the equals sign asks:
+
+> **If the solution to a problem can be *verified* quickly, can it also be *solved* quickly?**
+
+That one sentence is the million-dollar question.
+
+Don't worry about what $\mathcal{P}$ and $\mathcal{NP}$ formally mean just yet. We'll build those definitions carefully across the next several posts. For now, think of them as two boxes:
+
+- $\mathcal{P}$ — the box of problems a computer can **solve** fast
+- $\mathcal{NP}$ — the box of problems a computer can **verify** fast
+
+The question is: **are these two boxes actually the same box?**
+
+Let's make this concrete with two things you already know.
+
+<Tabs>
+  <TabItem value="sudoku-verify" label="🔍 Verifying a Sudoku Puzzle" default>
+
+    Imagine someone hands you a **completed** Sudoku puzzle and says: *"Is this correct?"*
+
+    Your job is easy. You check each row, each column and each $3 \times 3$ box for repeats, and you're done. Even if the grid were $100 \times 100$, the number of cells you need to inspect grows predictably, roughly proportional to $n^2$ for an $n \times n$ grid. Computers handle that kind of growth effortlessly.
+
+    This is **verification** — given a finished answer, confirming it's right. It takes what we call *polynomial time*, written as $O(n^2)$ here. You'll learn exactly what that means in Post #5, but the short version is: fast enough to be practical.
+
+  </TabItem>
+  <TabItem value="sudoku-solve" label="🧩 Solving a Sudoku Puzzle">
+
+    Now imagine you're handed a **blank** Sudoku grid with only five or six numbers already filled in.
+
+    Now you have to *find* the answer, not just check one. You try a number in one cell, follow the chain of consequences, hit a contradiction several moves later, erase everything, and start again. The number of possible ways to fill the board grows exponentially. Each of the roughly $n^2$ empty cells can hold any of $n$ numbers, so a naive search faces up to $n^{n^2}$ combinations for large grids. That means for a generalized $n \times n$ Sudoku, the number of combinations gets so large that no computer on Earth could brute-force its way through all of them in any reasonable time.
+
+    This is **solving**: building the answer from scratch. It appears to require *exponential time*. The gap between $n^2$ and $n^{n^2}$ is enormous.
+
+  </TabItem>
+  <TabItem value="cube-verify" label="🟧 Verifying a Rubik's Cube">
+
+    Someone hands you a Rubik's Cube and claims every face is a single solid color. **Checking this takes roughly two seconds.** You rotate the cube, glance at all six faces, and confirm — yes, solved. Green: ✓. White: ✓. Red, blue, orange, yellow: ✓ ✓ ✓ ✓.
+
+    It doesn't matter *how* the cube got to that state. There are exactly $6$ faces with $9$ stickers each — $54$ stickers total — and you check all of them in constant time. Formally, verification here is $O(1)$: the work doesn't grow at all as the puzzle scales in complexity.
+
+    *(By the way — I can personally verify a Rubik's Cube solution in under 45 seconds. The solving part took considerably longer to learn.)*
+
+  </TabItem>
+  <TabItem value="cube-solve" label="🟧 Solving a Rubik's Cube">
+
+    Now scramble that same cube with 50 random moves and hand it back. **Solving it is far harder.**
+
+    A standard $3 \times 3$ Rubik's Cube has exactly:
+
+    $$
+    \frac{8! \times 3^8 \times 12! \times 2^{12}}{12} = 43{,}252{,}003{,}274{,}489{,}856{,}000 \text{ possible states}
+    $$
+
+    That is roughly $4.3 \times 10^{19}$ — forty-three quintillion. If you tried every possible sequence of moves at random, you would statistically never solve it in your lifetime, even with help from a computer. Expert speedcubers don't brute-force it — they've memorized structured *algorithms* that reduce the chaos into manageable steps.
+
+    We also know mathematically that any scrambled cube can be solved in **at most 20 moves**. This was proven in 2010. Twenty moves, yet *finding* those 20 moves from a scrambled position, without a memorized method, is hard. The gap between *knowing a solution exists* and *finding that solution* is enormous.
+
+    This is exactly the gap $\mathcal{P}$ vs $\mathcal{NP}$ is asking about.
+
+  </TabItem>
+</Tabs>
+
+Both analogies point to the same underlying tension: **checking an answer and finding an answer feel like completely different kinds of work**. The P vs NP question is asking whether that feeling is mathematically real — or whether there's always a shortcut hiding somewhere that makes finding as easy as checking.
+
+---
+
+## Two Worlds, Two Outcomes
+
+The answer matters outside mathematics too, whichever way it falls.
+
+:::tip If $\mathcal{P} \neq \mathcal{NP}$ (the common belief)
+This means solving is *harder* than verifying. Some problems are fundamentally difficult, and no amount of clever programming will change that. This result, the one most experts expect, actually *protects* us. Every time you buy something online, your credit card number is kept safe by encryption that relies on certain problems being hard to solve. For that to be possible at all, $\mathcal{P} \neq \mathcal{NP}$ has to be true. (It's a necessary condition, not a guarantee: the encryption also depends on the specific problems it uses being hard, which is an even stronger assumption.)
+:::
+
+:::danger If $\mathcal{P} = \mathcal{NP}$ (the world-changing scenario)
+This means every problem whose solution can be checked quickly could also be *solved* quickly. Drug discovery, supply chains, artificial intelligence, financial markets — all of these involve problems we currently approximate or brute-force. A proof that $\mathcal{P} = \mathcal{NP}$ would mean perfect solutions become easy to find. It would also mean every encryption scheme protecting your passwords, your bank, your private messages — would collapse overnight.
+:::
+
+---
+
+## The Problem With Solving It
+
+You might wonder: why hasn't anyone solved this yet? We have supercomputers. We have machine learning. We have thousands of brilliant researchers.
+
+The honest answer is that **nobody even knows how to approach a proof**.
+
+Every known proof technique runs into a wall. To prove $\mathcal{P} \neq \mathcal{NP}$, you'd need to show that *no possible algorithm*, not just the ones we've tried, but every algorithm that could ever be invented, can solve certain problems quickly.
+
+Over the decades, researchers have identified multiple fundamental *barriers* — mathematical reasons why entire families of proof strategies are doomed to fail. We'll dissect all of them in Phase 4.
+
+:::caution A Warning About Amateur Proofs
+Every few years, someone announces they've solved P vs NP. These proofs almost always fail within days or weeks. The problem is subtle in ways that aren't obvious. Part of this documentation exists to help you understand *why* it's hard to prove, not just what it asks.
+:::
+
+---
+
+## Why This Documentation Exists
+
+My name is Aziz, and I'm a first-year ICS student in Lahore, Pakistan.
+
+I didn't start this project because I know the answer. I started it because I encountered $\mathcal{P}$ vs $\mathcal{NP}$ and found the problem so beautiful, and so completely open, that it made me want to understand everything around it.
+
+This documentation — called **Azeon** — is my structured, public attempt to do exactly that. It follows a curriculum I designed, starting from the very basics of what an algorithm is, all the way through the known barriers, the real-world consequences, and the open frontiers of research.
+
+**A few promises I'm making to you as a reader:**
+
+- I will never assume you already know something without explaining it first.
+- I will use real analogies from everyday life, not textbook abstractions.
+- When I introduce a math expression like $O(n^2)$ or $2^n$, I will always explain it in plain words alongside it.
+- I will be honest when *I* am confused — this is a learning journal as much as a reference.
+- Every post will build on the last, so the order matters.
+
+---
+
+## How This Documentation Is Structured
+
+The Azeon project is divided into seven phases:
+
+| Phase | Title | What It Covers |
+|-------|-------|----------------|
+| **Phase 1** | Foundations | Algorithms, Turing machines, $O(n)$ notation, defining $\mathcal{P}$ and $\mathcal{NP}$ |
+| **Phase 2** | NP-Completeness | Reductions, SAT, graph problems, the hardest problems in $\mathcal{NP}$ |
+| **Phase 3** | Complexity Zoo | $\text{coNP}$, $\text{PSPACE}$, $\text{EXP}$, quantum computing |
+| **Phase 4** | Failed Proofs | Why every known proof technique fails, and what that tells us |
+| **Phase 5** | Real-World Impact | Cryptography, logistics, biology, AI — where this problem *lives* |
+| **Phase 6** | Heuristics | How engineers cope with $\mathcal{NP}$-Hard problems in practice |
+| **Phase 7** | Final Verdict | Consequences, consensus, and what the future of research looks like |
+
+You can jump around if a specific topic interests you, but if you are a complete beginner, I recommend reading in order. Each phase assumes the vocabulary of the phase before it.
+
+---
+
+## Before You Continue
+
+Here are a few things to set your expectations correctly:
+
+:::note No Math Background Required
+You do not need to know calculus, linear algebra, or formal logic to follow this documentation. Every time a symbol like $\forall$, $\in$, or $\sum$ appears, it will be explained from scratch before being used.
+:::
+
+:::note No Programming Experience Required
+Some posts include code examples (usually in Python), but they are always optional. You can understand the ideas entirely without them.
+:::
+
+:::note This Is Not a Proof
+I am not claiming to solve $\mathcal{P}$ vs $\mathcal{NP}$. I am documenting my journey of understanding the problem. If, somewhere along the way, an idea occurs to me — I will write about it honestly, including why it probably fails.
+:::
+
+---
+
+## Ready to Begin?
+
+The next post starts from the very beginning: **What is an Algorithm?**
+
+You probably already know most of the answer, but the formal definition is stranger than I expected.
+
+---
+
+*Azeon is an open documentation project by Aziz. If you find an error, have a question, or want to suggest an improvement, open an issue on the GitHub repository linked in the sidebar.*
