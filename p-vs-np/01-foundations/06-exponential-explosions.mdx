@@ -1,0 +1,159 @@
+---
+sidebar_position: 6
+title: Exponential Explosions
+description: Why O(2^n) isn't just slow. It's practically impossible. And what a chessboard grain of wheat teaches us about the limits of computation.
+tags: [foundations, p-vs-np, beginners, big-o, complexity]
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+# Exponential Explosions
+
+> *"The greatest shortcoming of the human race is our inability to understand the exponential function."*
+> Albert Bartlett, physicist
+
+---
+
+## Knowing It Before Feeling It
+
+When I first saw $O(2^n)$ written on a board, I understood what it meant in the same way I understand what a billion dollars means: technically, clearly, and without any real feeling for it.
+
+An algorithm whose steps double with every new input. I wrote it in my notes, knew it was "bad," and kept going. It took a concrete example before I actually *felt* the size of it, so this post is mostly examples.
+
+---
+
+## A Quick Recap Before We Go Further
+
+In the last post, we established that $O(n)$ means an algorithm's steps grow proportionally with the input, and $O(n^2)$ means they grow with the square of the input. Both of those are *polynomial*, belonging to a family of functions that, even when large, grow in a way computers can eventually handle.
+
+$$O(n), \quad O(n^2), \quad O(n^3), \quad O(n^{100})$$
+
+These are all polynomial. They can get slow. For big enough inputs, even $O(n^{100})$ is painful. But they grow in a manageable way.
+
+Then there's the other family:
+
+$$O(2^n), \quad O(3^n), \quad O(n!)$$
+
+These are *exponential* (and worse).
+
+---
+
+## The Chessboard Story
+
+This story has been passed around for centuries.
+
+A king wanted to reward the inventor of chess. The inventor made what seemed like a humble request: place one grain of wheat on the first square of the chessboard, two grains on the second, four on the third, eight on the fourth, doubling every square, until all 64 squares are filled.
+
+The king agreed gladly. By around square 40 he had a problem. On square $n$, the number of grains is $2^{n-1}$.
+
+| Square | Grains on that square | Running total |
+|--------|----------------------|---------------|
+| 1 | $1$ | $1$ |
+| 10 | $512$ | $1{,}023$ |
+| 20 | $524{,}288$ | ~$1$ million |
+| 32 | $2{,}147{,}483{,}648$ | ~$4.3$ billion |
+| 40 | $\approx 549$ billion | ~$1.1$ trillion |
+| 64 | $\approx 9.2 \times 10^{18}$ | $\approx 1.8 \times 10^{19}$ |
+
+The total across all 64 squares is:
+
+$$\sum_{k=0}^{63} 2^k = 2^{64} - 1 \approx 1.8 \times 10^{19}$$
+
+That is roughly **18 quintillion grains of wheat**: about 700 billion tonnes, or around a thousand years of the entire world's wheat harvest at today's rate. All from one grain, doubled 63 times.
+
+Hover over any square to see how many grains sit on it, the running total so far, and how much the whole pile weighs (assuming roughly 40 mg per grain).
+
+<WheatChessboard />
+
+:::caution Notice what happened
+For the first 20 squares, the numbers are almost comfortable. One million feels manageable. It feels like ordinary growth.
+Exponential algorithms behave the same way. The small inputs run fine, which is why it's easy to miss.
+:::
+
+---
+
+## Now Bring It Into the Classroom
+
+It clicked for me in CS class at FC College, when we were looking at a simple problem: given a set of $n$ numbers, does any subset of them add up to exactly zero?
+
+It sounds innocent. The brute-force approach: check every possible subset. For $n$ numbers, the number of subsets is $2^n$.
+
+<Tabs>
+  <TabItem value="small" label="n = 10 (Small)" default>
+
+With 10 numbers, there are $2^{10} = 1{,}024$ subsets to check. A modern computer can do this in a fraction of a millisecond. You'd never even notice the computation happening.
+
+  </TabItem>
+  <TabItem value="medium" label="n = 50 (Medium)">
+
+With 50 numbers, there are $2^{50} \approx 1.13 \times 10^{15}$ subsets. That's over a quadrillion. A computer checking a billion subsets per second would need roughly **13 days** to finish.
+
+  </TabItem>
+  <TabItem value="large" label="n = 100 (Large)">
+
+With 100 numbers (still a completely ordinary input size), there are $2^{100} \approx 1.27 \times 10^{30}$ subsets. At a billion checks per second, finishing would take roughly **$4 \times 10^{13}$ years**. The current age of the universe is about $1.4 \times 10^{10}$ years. We would need thousands of universe-lifetimes to check every subset.
+
+  </TabItem>
+  <TabItem value="large2" label="n = 300 (Realistic)">
+
+Real-world cryptography uses numbers with hundreds of digits. At $n = 300$, we have $2^{300} \approx 2 \times 10^{90}$ subsets. There are estimated to be around $10^{80}$ atoms in the observable universe. This number is larger than that. No computer, no supercomputer cluster, no hypothetical computer the size of a planet could ever work through this before the stars go cold.
+
+  </TabItem>
+</Tabs>
+
+Between 50 numbers and 100, the algorithm didn't change. We added 50 more inputs, just 50, and went from "done in 13 days" to "longer than the universe has existed."
+
+---
+
+## Polynomial vs. Exponential, Side by Side
+
+| Input size $n$ | $O(n^2)$ steps | $O(n^3)$ steps | $O(2^n)$ steps |
+|---------------|----------------|----------------|----------------|
+| 10 | 100 | 1,000 | 1,024 |
+| 20 | 400 | 8,000 | 1,048,576 |
+| 30 | 900 | 27,000 | ~1 billion |
+| 50 | 2,500 | 125,000 | ~$10^{15}$ |
+| 100 | 10,000 | 1,000,000 | ~$10^{30}$ |
+| 300 | 90,000 | 27,000,000 | ~$10^{90}$ |
+
+At $n = 10$, $O(2^n)$ and $O(n^2)$ are actually close: $1{,}024$ versus $100$. Barely a factor of 10. Small inputs make everything look similar, and that's the trap.
+
+By $n = 300$, $O(n^2)$ gives us $90{,}000$ steps, which is trivial. $O(2^n)$ gives us a number with more than 90 digits.
+
+:::info An important clarification
+When I say $O(2^n)$ is "practically impossible," I mean that for large enough inputs, no advancement in hardware will save you. Moore's Law doubling processor speed every two years only adds about one to the effective input size you can handle per year. If you can solve $n = 60$ today, in a year you might solve $n = 61$. In 10 years, maybe $n = 70$. The problem has you outpaced forever.
+:::
+
+---
+
+## Why This Is the Heart of P vs NP
+
+Remember the two boxes from Post #1? $\mathcal{P}$ is the box of problems a computer can *solve* fast, and $\mathcal{NP}$ is the box of problems a computer can *verify* fast. When we say "fast," we mean polynomial time: $O(n)$, $O(n^2)$, $O(n^3)$, anything in that family.
+
+The question is whether the solving and verifying boxes are the same.
+
+For many problems, the best known algorithm to find a solution runs in exponential time. The best known algorithm to *check* a solution runs in polynomial time. That gap is the one we've just been looking at.
+
+If $\mathcal{P} = \mathcal{NP}$, it would mean that gap is an illusion: a polynomial-time algorithm exists for those problems, we just haven't found it yet. If $\mathcal{P} \neq \mathcal{NP}$, the gap is real, and some problems are permanently, mathematically beyond reach for any computer that could ever exist.
+
+Think of it as two categories, separated by an uncrossable line:
+
+- **Polynomial time:** something computers can actually do.
+- **Exponential time:** beyond reach once inputs get large. No hardware upgrade or clever programming trick closes the gap.
+
+---
+
+## Back to the King
+
+I don't think the king in the story was stupid. One grain, two, four, eight: nothing in his experience told him what happens 60 doublings later. An algorithm tested only on small inputs puts you in the same position, so it's worth knowing the shape of the function before you build on it.
+
+---
+
+## What's Next
+
+Now that we understand what *fast* and *impossibly slow* actually mean in terms of runtime, we're ready to draw the first real boundary. In the next post, we formally define **the class $\mathcal{P}$**: the collection of all problems that can be solved in polynomial time. We'll look at real examples, understand what it means for a problem to "belong" to a complexity class, and start to see why $\mathcal{P}$ is the boundary between what computation can do and what it can't.
+
+---
+
+*Next up: [Defining the Class $\mathcal{P}$](/p-vs-np/foundations/defining-the-class-p)*
