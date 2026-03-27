@@ -1,0 +1,188 @@
+---
+sidebar_position: 8
+title: Defining the Class NP
+description: What does it actually mean for a problem to be "verifiable fast"? This post builds the formal definition of NP from the ground up, using the Rubik's Cube, Sudoku, and the strange but satisfying idea of a certificate.
+tags: [foundations, complexity-classes, polynomial-time, np, class-np, beginners]
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+# Defining the Class $\mathcal{NP}$
+
+The first thing my brain reached for when I heard the phrase "solutions can be verified quickly" was checking a Rubik's Cube.
+
+When someone hands me a solved Rubik's Cube, I know within about two seconds whether it is actually solved. I look at six faces and that's it. It doesn't matter how the cube got to that state or how many moves it took. Solving is another matter. I practiced for months before I could do it without stopping to think.
+
+$\mathcal{NP}$ is the class of problems where checking a solution is fast. This post builds that definition carefully and shows what it means with real examples.
+
+---
+
+## Starting From What We Already Know
+
+Post 7 defined $\mathcal{P}$: the set of decision problems solvable in polynomial time on a deterministic Turing machine. Sorting, binary search, shortest paths, primality testing: all of them live there. The defining feature of $\mathcal{P}$ is that you can *find* the answer quickly.
+
+The defining feature of $\mathcal{NP}$ is that you can *check* an answer quickly.
+
+:::note Decision Problems Again
+Just like with $\mathcal{P}$, we work with decision problems: questions whose answer is either yes or no. "Is this Sudoku solution correct?" is a decision problem. "Does this graph have a coloring that uses at most three colors?" is a decision problem. The yes/no framing keeps everything clean to reason about.
+:::
+
+---
+
+## Showing Your Work
+
+Think about how you would convince someone that a Sudoku puzzle has a valid solution.
+
+You could walk them through your reasoning step by step, or you could just hand them the completed grid. The grid is all they need. They check every row, every column, every box. If everything passes, the puzzle has a solution.
+
+This is the core idea behind $\mathcal{NP}$. For every problem in this class, a *yes* answer comes with a piece of evidence you can hand over. That evidence has two properties: it is short (not longer than the problem itself, roughly speaking), and checking it is fast (polynomial time). You do not need to explain how you found it. You just produce it, and verification takes care of the rest.
+
+Computer scientists call this piece of evidence a **certificate**. It's the thing you hand over to prove the answer is yes. A completed Sudoku grid is a certificate. A list of moves that solves a scrambled Rubik's Cube is a certificate. A coloring of a graph that uses only three colors is a certificate.
+
+:::info The Formal Definition of $\mathcal{NP}$
+$\mathcal{NP}$ is the set of all **decision problems** where, for every *yes* instance, there exists a **certificate** of polynomial length that can be **verified** in **polynomial time** by a deterministic Turing machine.
+
+Three things to notice: the certificate must be short (polynomial in the input size), the verification must be fast (polynomial time), and the definition only requires this for *yes* instances. More on that last point shortly.
+:::
+
+---
+
+## The Rubik's Cube in More Detail
+
+The Rubik's Cube is the example that made this feel real for me.
+
+The question we can ask in NP terms is: "Given a scrambled Rubik's Cube of any size ($3 \times 3 \times 3$, $10 \times 10 \times 10$, and so on), can it be solved in at most $k$ moves?" (We need the "at most $k$ moves" part, because simply asking "can it be solved?" is boring: every properly scrambled cube can be.) The certificate for a *yes* answer is just the sequence of moves. I hand you the move sequence. You count that it has at most $k$ moves, apply them to the scrambled cube, and check whether the result is fully solved. Checking takes time proportional to the length of the sequence times the work of applying one move, which is polynomial in the input size.
+
+The definition says a certificate exists and can be verified quickly. It does not say finding that certificate is fast. For cubes of arbitrary size, finding a solution with the fewest possible moves was proven NP-complete in 2017, which means it is believed to have no fast algorithm at all. (For the standard $3 \times 3 \times 3$ cube we know any scramble can be solved in at most 20 moves, proven in 2010, and computers can find an optimal solution in seconds, but that's because the cube has a fixed size.) Checking a solution once you have it is easy.
+
+---
+
+## Problems Inside NP
+
+Let's look at several real problems that live in $\mathcal{NP}$, and for each one, identify what the certificate is.
+
+<Tabs>
+  <TabItem value="sudoku" label="🧩 Sudoku" default>
+
+**The problem:** Given a partially filled Sudoku grid, does a valid completion exist?
+
+**The certificate:** A completely filled-in grid.
+
+**The verification:** Check every row for repeated digits. Check every column. Check every $3 \times 3$ box. For an $n \times n$ generalized grid, this takes $O(n^2)$ time, which is clearly polynomial.
+
+**Why finding is hard:** The number of ways to fill in the blank cells grows exponentially with the grid size. For a standard $9 \times 9$ Sudoku, the space is still manageable with good techniques. For a generalized $n \times n$ Sudoku, the problem is NP-Complete, meaning it is among the hardest problems in $\mathcal{NP}$. We will revisit that term properly in Phase 2.
+
+  </TabItem>
+  <TabItem value="tsp" label="🗺️ Traveling Salesman">
+
+**The problem:** Given a list of $n$ cities with distances between them, does there exist a route that visits every city exactly once and returns home, with total distance at most $k$?
+
+**The certificate:** An ordered list of cities (the route).
+
+**The verification:** Add up the distances along the given route. Check whether the total is at most $k$ and whether every city appears exactly once. This takes $O(n)$ time.
+
+**Why finding is hard:** The number of possible routes is $(n-1)!$, which is factorial growth. For $n = 20$ cities, that is over $1.2 \times 10^{17}$ possible tours. No polynomial-time algorithm for finding the shortest route is known, and most researchers believe none exists.
+
+  </TabItem>
+  <TabItem value="coloring" label="🎨 Graph Coloring">
+
+**The problem:** Given a graph with $n$ vertices, can every vertex be assigned one of three colors such that no two adjacent vertices share a color?
+
+**The certificate:** An assignment of colors to vertices.
+
+**The verification:** For every edge in the graph, check whether its two endpoints have different colors. For a graph with $m$ edges, this takes $O(m)$ time, which is polynomial.
+
+**Why finding is hard:** There is no known polynomial-time algorithm for determining whether a graph is 3-colorable. The problem is, again, NP-Complete. Finding the coloring from scratch requires exploring a space that grows exponentially.
+
+  </TabItem>
+  <TabItem value="subset-sum" label="➕ Subset Sum">
+
+**The problem:** Given a set of integers, does some subset of them add up to exactly zero?
+
+**The certificate:** The subset itself.
+
+**The verification:** Add up the numbers in the given subset and check whether the result is zero. This takes $O(n)$ time in the size of the subset.
+
+**Why finding is hard:** The number of possible subsets of $n$ elements is $2^n$. As Post 6 showed, $2^{50}$ is already over a quadrillion. Brute-forcing all subsets is entirely out of reach for large inputs.
+
+  </TabItem>
+</Tabs>
+
+---
+
+## The Second Definition of NP
+
+In Post 4, we met the nondeterministic Turing machine: a theoretical machine that, at every branch in a computation, somehow explores all possible paths simultaneously (or, equivalently, always guesses the right path). Post 4 showed that this machine is the mechanical model behind $\mathcal{NP}$.
+
+The formal connection is this: $\mathcal{NP}$ is exactly the set of problems solvable by a nondeterministic Turing machine in polynomial time.
+
+A nondeterministic machine solves a problem in $\mathcal{NP}$ in two stages. First, it nondeterministically *guesses* a certificate, instantaneously and perfectly, if one exists. Second, it deterministically *verifies* that the guessed certificate is correct, in polynomial time.
+
+These two definitions say the same thing in different languages. The certificate definition is intuitive: here is the evidence, check it. The nondeterministic machine definition is operational: here is the kind of machine that can solve this class of problems. The $\mathcal{N}$ in $\mathcal{NP}$ stands for Nondeterministic. $\mathcal{NP}$ is **Nondeterministic Polynomial time**.
+
+:::note A Common Misconception
+$\mathcal{NP}$ does not stand for "Non-Polynomial." It stands for "Nondeterministic Polynomial." The problems in $\mathcal{NP}$ are not defined by being hard to solve. They are defined by being easy to verify. Some of them, as we will see, are easy to solve too.
+:::
+
+---
+
+## The Part That Felt Weird to Me
+
+When I worked through this properly, something bothered me that I didn't see addressed anywhere.
+
+If $\mathcal{NP}$ is the class of problems whose solutions are easy to verify, then what about sorting? Given a sorted list, I can verify it is sorted in $O(n)$ time. Does sorting belong to $\mathcal{NP}$?
+
+Yes, it does (in its yes/no form, like every problem in these classes). So do binary search, shortest paths and primality testing. Every problem in $\mathcal{P}$ is also in $\mathcal{NP}$.
+
+That felt wrong to me when I first saw it. I had $\mathcal{P}$ filed as "easy" and $\mathcal{NP}$ as "hard", so I expected them to be separate. But $\mathcal{P}$ sits *inside* $\mathcal{NP}$:
+
+$$\mathcal{P} \subseteq \mathcal{NP}$$
+
+If a problem can be solved in polynomial time, then it can certainly be *verified* in polynomial time too. The verifier doesn't even need the certificate: it can ignore whatever it is handed, solve the problem itself in polynomial time, and check that the answer is yes. Solving is at least as powerful as verifying. So everything solvable fast is also verifiable fast.
+
+So $\mathcal{NP}$ is the class of problems with fast verification, not the class of hard problems. Some of those problems are also easy to solve (they live in $\mathcal{P}$). Others appear to require exponential time to solve, even though checking a given solution is fast.
+
+The open question is whether those "others" actually require exponential time, or whether polynomial-time solutions for them exist and we just haven't found them yet. That is exactly the $\mathcal{P}$ vs $\mathcal{NP}$ question.
+
+---
+
+## The Landscape So Far
+
+Here is what we know for certain:
+
+$$\mathcal{P} \subseteq \mathcal{NP}$$
+
+This is proven. Every problem solvable in polynomial time is also verifiable in polynomial time.
+
+What we do not know is whether $\mathcal{P}$ and $\mathcal{NP}$ are actually the same set. The question mark in $\mathcal{P} \stackrel{?}{=} \mathcal{NP}$ is asking whether the containment is proper (they are truly different sets, with problems in $\mathcal{NP}$ that are not in $\mathcal{P}$) or whether the two sets are identical.
+
+The vast majority of researchers in the field believe $\mathcal{P} \neq \mathcal{NP}$. Sudoku, TSP, graph coloring, and hundreds of other problems feel fundamentally harder to solve than to verify. But no proof exists in either direction.
+
+Here is that picture with some familiar problems placed in it. Everything inside $\mathcal{P}$ is also inside $\mathcal{NP}$. What nobody knows is whether the problems sitting outside $\mathcal{P}$ truly belong out there.
+
+<ComplexityLandscape mode="known" />
+
+:::note Recap
+$\mathcal{NP}$ is the set of decision problems where every yes instance has a short certificate that can be verified in polynomial time. This is equivalent to the set of problems solvable by a nondeterministic Turing machine in polynomial time. $\mathcal{P}$ sits inside $\mathcal{NP}$, because anything solvable fast is also verifiable fast. The central question is whether anything else does too.
+:::
+
+---
+
+## What About No Answers?
+
+The certificate definition of $\mathcal{NP}$ only requires fast verification for *yes* instances. For *no* instances, nothing is guaranteed.
+
+Consider Sudoku. If the puzzle has a valid solution, I can hand you a filled-in grid and you can check it. But if the puzzle has no solution, what certificate could I give you? There is no short piece of evidence that "proves" no solution exists, at least not obviously. You would have to check every possible completion and confirm all of them fail. That is a much harder thing to certify.
+
+This asymmetry gives rise to the class $\mathcal{coNP}$: the class of problems where *no* instances have short certificates. We will see that class properly in Phase 3. For now, just notice that $\mathcal{NP}$ does not treat yes and no equally.
+
+---
+
+## Up Next
+
+We now have both classes defined, and we know $\mathcal{P} \subseteq \mathcal{NP}$. The question is whether that containment is strict. Post 9 compares what it actually costs to find an answer with what it costs to check one someone hands you.
+
+---
+
+*Azeon is an open documentation project. If something in this post is unclear or incorrect, open an issue on the GitHub repository linked in the sidebar.*
