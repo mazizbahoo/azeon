@@ -8,7 +8,7 @@ date: 2026-03-11
 
 I first heard about P vs NP in a class discussion at FC College.
 
-<!-- truncate -->
+{/* truncate */}
 
 ## It Started With a Class Discussion
 
