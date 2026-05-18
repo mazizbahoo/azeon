@@ -1,6 +1,6 @@
 ---
 slug: why-i-made-azeon
-title: Why I Made Azeon — The Honest Answer
+title: Why I Made Azeon, The Honest Answer
 authors: aziz
 tags: [azeon, learning-in-public, founder-story]
 date: 2026-03-11
@@ -40,7 +40,7 @@ If no one had compiled this properly, I would do it myself: document everything 
 
 I also wanted more than a folder of notes. Azeon is public, it has some structure, and it can hold more than one project as I keep learning hard things.
 
-The P vs NP project is first — 80 posts across 7 phases, from the definition of an algorithm to the frontiers of complexity theory research. More projects will follow as I find the next thing I can't stop thinking about.
+The P vs NP project is first: 80 posts across 7 phases, from the definition of an algorithm to the frontiers of complexity theory research. More projects will follow as I find the next thing I can't stop thinking about.
 
 ## Who It's For
 
