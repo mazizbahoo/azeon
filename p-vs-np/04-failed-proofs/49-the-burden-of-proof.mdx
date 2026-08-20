@@ -1,0 +1,109 @@
+---
+sidebar_position: 15
+title: "The Burden of Proof"
+description: "To prove P = NP, you need one algorithm. To prove P ≠ NP, you need to rule out every algorithm that could ever exist. And if P = NP, an algorithm that works is already written down."
+tags: [failed-proofs, burden-of-proof, asymmetry, levin-universal-search, non-constructive, lower-bounds]
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+# The Burden of Proof
+
+Post 10 had a short section called "The Two Proofs Are Not Equally Hard". It said that proving $\mathcal{P} = \mathcal{NP}$ needs one algorithm, while proving $\mathcal{P} \neq \mathcal{NP}$ needs to rule out infinitely many.
+
+This post goes back to that with what we've learned since, and adds two things I didn't know about then.
+
+---
+
+## One Thing Versus Everything
+
+<Tabs>
+  <TabItem value="eq" label="To prove P = NP" default>
+
+You need **one** polynomial-time algorithm for **one** NP-Complete problem.
+
+Pick SAT, or 3-colouring, or Sudoku, whichever looks most promising. Write down an algorithm. Prove it's always correct. Prove it always runs in polynomial time. Cook-Levin and the reductions from Phase 2 carry it to every other problem in $\mathcal{NP}$.
+
+This is a statement of the form "**there exists** an algorithm". You prove it by producing the algorithm.
+
+  </TabItem>
+  <TabItem value="neq" label="To prove P ≠ NP">
+
+You need to show that **no** polynomial-time algorithm for SAT exists, among all the infinitely many programs that could ever be written.
+
+That includes programs that use bizarre arithmetic, that exploit structure nobody has noticed, that run in $n^{1000}$ time with enormous constants.
+
+This is a statement of the form "**for every** algorithm, it fails". You can't prove it by checking cases, because there are infinitely many.
+
+  </TabItem>
+</Tabs>
+
+It's the same shape as $\mathcal{NP}$ versus $co\mathcal{NP}$ from Post 25. "There exists" is easy to prove when it's true: show the thing. "For all" has no such shortcut.
+
+That's why every barrier in Phase 4 is about $\mathcal{P} \neq \mathcal{NP}$, the "for all" direction. Relativization, natural proofs and algebrization each show that some way of handling **every algorithm at once** can't work. Nobody needs a barrier to explain why we haven't found a fast SAT algorithm. If one exists, we simply haven't found it.
+
+---
+
+## The Algorithm Might Already Exist
+
+In 1973, Leonid Levin (the Levin of Cook-Levin) described an algorithm now called **universal search**. Here's the idea, for finding satisfying assignments:
+
+1. List all programs: program 1, program 2, program 3, and so on.
+2. Run them all at once, but unevenly: give program 1 half of the computer's time, program 2 a quarter, program 3 an eighth, and so on.
+3. Whenever any program outputs something, check whether it's a satisfying assignment for the formula. Checking is fast, because SAT is in $\mathcal{NP}$.
+4. The moment any program produces a correct answer, stop and return it.
+
+Now suppose $\mathcal{P} = \mathcal{NP}$. Then somewhere in the list, at some fixed position $k$, there's a program that finds satisfying assignments in polynomial time. Universal search gives that program a fixed fraction of the time, $1/2^k$. That's a constant, however tiny. So universal search finds the answer in polynomial time too, just multiplied by a gigantic constant.
+
+So: **if $\mathcal{P} = \mathcal{NP}$, there is an explicit algorithm, already written down, that finds satisfying assignments for satisfiable formulas in polynomial time.** We just can't prove it runs in polynomial time, because that would require proving $\mathcal{P} = \mathcal{NP}$.
+
+:::caution Why this doesn't settle anything
+Universal search only stops when it finds an answer. On a formula with **no** satisfying assignment, it runs forever. So on its own it doesn't **decide** SAT.
+
+And the constant $2^k$ is absurd. If the fast program is the millionth one in the list, the constant has about 300,000 digits. Universal search is completely useless in practice.
+:::
+
+So if $\mathcal{P} = \mathcal{NP}$, the hard part might not be finding the algorithm but **proving** that it works.
+
+---
+
+## P = NP Wouldn't Necessarily Mean Fast
+
+When people imagine $\mathcal{P} = \mathcal{NP}$, they imagine every hard problem suddenly becoming easy. Post 10 painted that picture too.
+
+But "polynomial" includes $n^{100}$, and $n^{1000}$. For an input of size 100, $n^{100}$ is a 1 followed by 200 zeros. A proof that SAT is in $\mathcal{P}$ with an algorithm like that would be the most important mathematical result of the century, and it wouldn't help a single delivery company.
+
+The proof could also be **non-constructive**. That's a proof that shows a polynomial-time algorithm **exists** without telling you what it is.
+
+That sounds impossible, but it has happened for other problems. In the 1980s and 2000s, Neil Robertson and Paul Seymour proved a giant theorem about graphs (the Graph Minor Theorem) with a strange consequence: for certain families of graphs, there is a polynomial-time algorithm to test membership, but in many cases nobody knows what it is. The theorem guarantees it exists without constructing it.
+
+Donald Knuth, one of the most famous computer scientists alive, has said in interviews that he suspects $\mathcal{P} = \mathcal{NP}$ could be true in exactly this kind of useless way: an algorithm exists, but we'd never find or use it. That's a minority view, but it's Knuth.
+
+---
+
+## What the Burden Means for a Real Proof
+
+A proof that $\mathcal{P} \neq \mathcal{NP}$ has to say something true about **every** algorithm, so it has to capture something fundamental about what computation **is**. And the three barriers say that the general-purpose ways of talking about all algorithms (simulation, simple combinatorial properties, algebraic extensions) are not enough.
+
+A proof that $\mathcal{P} = \mathcal{NP}$, on the other hand, has to produce or guarantee a specific algorithm, and it would run against the strong evidence that NP-Complete problems are hard: decades of failed attempts, the cryptography that seems to work, and the theory in Phase 3 that only makes sense if the hierarchy doesn't collapse.
+
+So the direction most people believe is also the harder one to prove.
+
+:::note Recap
+Proving $\mathcal{P} = \mathcal{NP}$ needs one algorithm for one NP-Complete problem ("there exists"). Proving $\mathcal{P} \neq \mathcal{NP}$ needs to rule out every possible algorithm ("for all"). All three barriers are about the "for all" direction.
+
+**Levin's universal search** (1973) runs every program in parallel with exponentially decreasing time shares and checks their outputs. If $\mathcal{P} = \mathcal{NP}$, it finds satisfying assignments in polynomial time, with an astronomically large constant. So a working algorithm may already be written down; the hard part is proving it works.
+
+$\mathcal{P} = \mathcal{NP}$ could in principle be true with an impractical exponent, or even non-constructively, as with algorithms guaranteed by the Robertson–Seymour Graph Minor Theorem.
+:::
+
+---
+
+## Up Next
+
+Post 50 closes Phase 4 with a summary of the barriers side by side, plus one result from 2011 that got past them for a weaker question.
+
+---
+
+*Azeon is an open documentation project by Aziz. If you find an error or want to suggest an improvement, open an issue on the GitHub repository linked in the sidebar.*
