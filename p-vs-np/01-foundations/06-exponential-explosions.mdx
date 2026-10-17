@@ -7,6 +7,8 @@ tags: [foundations, p-vs-np, beginners, big-o, complexity]
 
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
+import WheatChessboard from '@site/src/components/WheatChessboard';
+import RuntimeCalculator from '@site/src/components/RuntimeCalculator';
 
 # Exponential Explosions
 
@@ -120,6 +122,8 @@ Between 50 numbers and 100, the algorithm didn't change. We added 50 more inputs
 At $n = 10$, $O(2^n)$ and $O(n^2)$ are actually close: $1{,}024$ versus $100$. Barely a factor of 10. Small inputs make everything look similar, and that's the trap.
 
 By $n = 300$, $O(n^2)$ gives us $90{,}000$ steps, which is trivial. $O(2^n)$ gives us a number with more than 90 digits.
+
+<RuntimeCalculator />
 
 :::info An important clarification
 When I say $O(2^n)$ is "practically impossible," I mean that for large enough inputs, no advancement in hardware will save you. Moore's Law doubling processor speed every two years only adds about one to the effective input size you can handle per year. If you can solve $n = 60$ today, in a year you might solve $n = 61$. In 10 years, maybe $n = 70$. The problem has you outpaced forever.
