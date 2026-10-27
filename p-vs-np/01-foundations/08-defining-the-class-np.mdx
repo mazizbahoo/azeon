@@ -37,7 +37,7 @@ Think about how you would convince someone that a Sudoku puzzle has a valid solu
 
 You could walk them through your reasoning step by step, or you could just hand them the completed grid. The grid is all they need. They check every row, every column, every box. If everything passes, the puzzle has a solution.
 
-This is the core idea behind $\mathcal{NP}$. For every problem in this class, a *yes* answer comes with a piece of evidence you can hand over. That evidence has two properties: it is short (not longer than the problem itself, roughly speaking), and checking it is fast (polynomial time). You do not need to explain how you found it. You just produce it, and verification takes care of the rest.
+This is the core idea behind $\mathcal{NP}$. For every problem in this class, a *yes* answer comes with a piece of evidence you can hand over. That evidence has two properties: it is short (its length is at most a polynomial in the size of the problem, so it can't be astronomically long), and checking it is fast (polynomial time). You do not need to explain how you found it. You just produce it, and verification takes care of the rest.
 
 Computer scientists call this piece of evidence a **certificate**. It's the thing you hand over to prove the answer is yes. A completed Sudoku grid is a certificate. A list of moves that solves a scrambled Rubik's Cube is a certificate. A coloring of a graph that uses only three colors is a certificate.
 

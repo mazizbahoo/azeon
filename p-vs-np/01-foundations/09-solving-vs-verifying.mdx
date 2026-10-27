@@ -60,7 +60,7 @@ The same gap shows up in every problem we have talked about in this series.
   </TabItem>
   <TabItem value="subset" label="Subset Sum">
 
-**Solving:** Given a set of integers, find a subset that adds up to exactly zero. The number of possible subsets is $2^n$. Post 6 showed what $2^n$ looks like for large $n$. At $n = 100$, you are looking at more subsets than there are atoms in the observable universe. No polynomial-time algorithm is known.
+**Solving:** Given a set of integers, find a subset that adds up to exactly zero. The number of possible subsets is $2^n$. Post 6 showed what $2^n$ looks like for large $n$. At $n = 100$, you are looking at about $10^{30}$ subsets: checking a billion per second would take thousands of times the age of the universe. No polynomial-time algorithm is known.
 
 **Verifying:** Someone hands you a specific subset and claims it adds to zero. You add the numbers in that subset. This takes $O(n)$ time.
 
@@ -111,7 +111,7 @@ To prove $\mathcal{P} \neq \mathcal{NP}$, you would need to show that no polynom
 And to prove $\mathcal{P} = \mathcal{NP}$, the most direct route would be to find one polynomial-time solving algorithm for one of the *hardest* problems in $\mathcal{NP}$ (the "NP-complete" ones; Phase 2 explains why a single one is enough). That sounds easier, but nobody has found one in over fifty years.
 
 :::caution The Feeling Is Not the Proof
-Almost every researcher in the field believes $\mathcal{P} \neq \mathcal{NP}$. I personally believe $\mathcal{P} = \mathcal{NP}$. Neither position has a proof. The mathematical argument has not arrived in either direction, and the problem has resisted every known technique. We will cover exactly why in Phase 4.
+The vast majority of researchers in the field believe $\mathcal{P} \neq \mathcal{NP}$. I personally believe $\mathcal{P} = \mathcal{NP}$. Neither position has a proof. The mathematical argument has not arrived in either direction, and the problem has resisted every known technique. We will cover exactly why in Phase 4.
 :::
 
 ---
@@ -126,7 +126,7 @@ Personally, I think this is the answer. I don't have a proof. It comes from how 
 
 That is not a position most researchers hold. Most experts believe $\mathcal{P} \neq \mathcal{NP}$, that the asymmetry is real and permanent. I understand why. The gap between solving and verifying feels enormous in every example we have looked at.
 
-If I am right, it also means every encryption scheme protecting the internet collapses. RSA, the cryptographic system securing your bank account, relies entirely on the assumption that factoring large numbers is hard to solve even though it is easy to verify. If $\mathcal{P} = \mathcal{NP}$, factoring becomes easy. Everything built on top of that assumption breaks. That is a real consequence of the answer I personally lean toward, and I am not pretending otherwise.
+If I am right, and the fast algorithm is practical to run, it also means almost every encryption scheme protecting the internet collapses. RSA, the cryptographic system securing your bank account, relies entirely on the assumption that factoring large numbers is hard to solve even though it is easy to verify. If $\mathcal{P} = \mathcal{NP}$, factoring becomes easy. Everything built on top of that assumption breaks. That is a real consequence of the answer I personally lean toward, and I am not pretending otherwise.
 
 Post 1 introduced these two worlds. Now that we have the formal machinery, the stakes are clearer: modern digital security stands on the assumption that the solving vs. verifying gap is real.
 

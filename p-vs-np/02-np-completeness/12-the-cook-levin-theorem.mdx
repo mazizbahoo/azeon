@@ -23,7 +23,7 @@ In CS class at FC College, my teacher described NP-Hard problems as the hardest 
 
 **NP-Complete** problems are the hardest problems that are still *inside* $\mathcal{NP}$. They can be verified in polynomial time, so they belong to $\mathcal{NP}$, and at the same time everything else in $\mathcal{NP}$ reduces to them.
 
-**NP-Hard** problems are at least as hard as everything in $\mathcal{NP}$, but they do not have to be in $\mathcal{NP}$ at all. Some NP-Hard problems sit completely outside $\mathcal{NP}$, which means they cannot even be verified in polynomial time. No short certificate exists for them.
+**NP-Hard** problems are at least as hard as everything in $\mathcal{NP}$, but they do not have to be in $\mathcal{NP}$ at all. Some NP-Hard problems are known to sit completely outside $\mathcal{NP}$, which means their answers cannot even be verified in polynomial time. The Halting Problem from Post 3 is an example: it is NP-Hard, but no algorithm can solve it at all, let alone check a short certificate for it.
 
 So my teacher was describing NP-Complete more precisely than NP-Hard. NP-Complete is NP-Hard with the extra requirement that the problem also lives inside $\mathcal{NP}$. The Cook-Levin theorem is about NP-Complete, not NP-Hard alone.
 
@@ -63,7 +63,7 @@ The formula is built from **Boolean variables**. Each variable can only be true 
 - **OR** (written $\vee$): true when at least one side is true. "It is raining OR cold" is true as long as at least one of them is happening.
 - **NOT** (written $\neg$): flips whatever follows it. NOT true becomes false. NOT false becomes true.
 
-A SAT formula groups variables into **clauses**. A clause is a bunch of variables (some possibly negated with NOT) all connected by OR. Then the whole formula is every clause connected by AND. Here is what that looks like.
+A SAT formula groups variables into **clauses**. A clause is a bunch of variables (some possibly negated with NOT) all connected by OR. Then the whole formula is every clause connected by AND. (This particular shape is called *conjunctive normal form*, or CNF. SAT can be stated for any formula, but CNF is the standard shape, and it is the one we will use.) Here is what that looks like.
 
 I am using the Greek letter $\phi$ (pronounced "fee") as just a name for the formula, the same way $x$ is a name for an unknown number in algebra:
 

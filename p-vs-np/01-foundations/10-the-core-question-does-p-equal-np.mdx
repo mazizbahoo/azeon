@@ -66,7 +66,7 @@ $$\mathcal{P} \subsetneq \mathcal{NP}$$
 
 $\mathcal{P}$ is a strictly smaller set than $\mathcal{NP}$. There are problems in $\mathcal{NP}$ that cannot be solved in polynomial time, because no such algorithm exists. The gap between checking and solving is real and permanent.
 
-This world is the one we already live in, whether or not it has been proven. Our cryptographic systems assume it. RSA encryption works because factoring large numbers appears to be hard. Every time you pay for something online, that transaction is protected by the assumption that $\mathcal{P} \neq \mathcal{NP}$.
+This world is the one we already live in, whether or not it has been proven. Our cryptographic systems assume it. RSA encryption works because factoring large numbers appears to be hard. Every time you pay for something online, that transaction is protected by assumptions that are only possible if $\mathcal{P} \neq \mathcal{NP}$ (and that actually go a bit further: they need *specific* problems, like factoring, to be hard).
 
 If this is the answer, computers have hard limits that no engineering advancement will ever overcome. Some problems are simply out of reach, however clever we are.
 
@@ -75,11 +75,11 @@ If this is the answer, computers have hard limits that no engineering advancemen
 
 This is the world almost no one believes, but the one no one can rule out.
 
-If $\mathcal{P} = \mathcal{NP}$, solving and verifying are equally hard. Every problem whose solution can be checked quickly can also be *found* quickly. The two boxes are the same box.
+If $\mathcal{P} = \mathcal{NP}$, solving is never fundamentally harder than verifying: whenever checking takes polynomial time, finding also takes polynomial time (though possibly a bigger polynomial). Every problem whose solution can be checked quickly can also be *found* quickly. The two boxes are the same box.
 
 Every NP-Complete problem would have an exact polynomial-time solution. Drug discovery would transform overnight. Supply chain optimization, circuit design, protein folding, scheduling: all of them would become tractable. AI systems that currently approximate answers would find optimal ones.
 
-And then the other side: every encryption scheme protecting passwords, bank accounts, private messages, government systems would become breakable in polynomial time. The mathematical guarantee behind internet security would dissolve. The proof itself would probably arrive hand-in-hand with an algorithm: a construction that, once you had it, could break any cryptographic system ever devised.
+And then the other side: almost every encryption scheme protecting passwords, bank accounts, private messages, government systems would become breakable in polynomial time. The mathematical foundation behind internet security would dissolve. The proof itself would probably arrive hand-in-hand with an algorithm: a construction that, if it were fast enough to run in practice, could break nearly every cryptographic system in use. (A few rare schemes, like the "one-time pad," don't rely on hard problems at all and would survive.)
 
 If $\mathcal{P} = \mathcal{NP}$, the proof would be the most consequential piece of mathematics ever written.
 
