@@ -346,7 +346,7 @@ function AboutSection() {
             </h2>
             <p className="az-body">
               I'm a student at FC College in Lahore. I started freelancing in web development and
-              graphic design at 14, founded Azizdevs, and have been building things in public ever since.
+              graphic design at 14, founded TrueVerdict, and have been building things in public ever since.
             </p>
             <p className="az-body">
               Azeon is my attempt to do something different: instead of waiting until I understand
