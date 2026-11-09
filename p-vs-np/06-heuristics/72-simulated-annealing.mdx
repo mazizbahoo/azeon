@@ -1,0 +1,189 @@
+---
+sidebar_position: 10
+title: "Simulated Annealing"
+description: "Local search gets stuck because it refuses every bad move. Simulated annealing accepts some of them, often at first and rarely later. The rule for how often fits on one line."
+tags: [heuristics, simulated-annealing, local-search, metropolis, temperature, optimisation, chip-design]
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+import Annealing from '@site/src/components/Annealing';
+
+# Simulated Annealing
+
+Post 71 ended with a ball stuck in a valley. Local search only accepts moves that improve things, so once every small move makes things worse, it stops, even if a much deeper valley is right next door.
+
+To get out, the ball has to go uphill for a while. That means accepting a worse solution on purpose.
+
+The question is how often. If you accept every bad move, you're just wandering around at random. If you accept none, you're back in Post 71. **Simulated annealing** starts close to the first and slowly turns into the second.
+
+---
+
+## Where the Name Comes From
+
+Annealing is something you do to metal. You heat it, then let it cool slowly.
+
+When the metal is hot, its atoms move around a lot. As it cools they move less, and if the cooling is slow enough, they have time to settle into a neat, low-energy arrangement. Cool it too quickly and they freeze wherever they happened to be, which leaves the metal full of small defects.
+
+The comparison with our problem goes like this:
+
+| Metal | Optimisation |
+|---|---|
+| An arrangement of the atoms | A solution (a tour, a schedule, a layout) |
+| Its energy | The cost of that solution |
+| Temperature | How willing we are to accept a worse solution |
+| Slow cooling | Lowering that willingness a little at a time |
+
+In 1953, Nicholas Metropolis and his co-authors published a way to simulate atoms at a given temperature on a computer. Thirty years later, Scott Kirkpatrick, Daniel Gelatt and Mario Vecchi at IBM noticed that you could replace "energy" with "cost" and run the same simulation on a problem that has nothing to do with atoms. They published it in *Science* in 1983 and gave it the name. Vladimír Černý, working separately, published the same idea in 1985.
+
+---
+
+## The Rule
+
+At every step, pick a random neighbour of the current solution, exactly as in Post 71. Then:
+
+- If it's better, move there.
+- If it's worse, move there **with some probability**.
+
+That probability depends on two things: how much worse the neighbour is, and the current temperature.
+
+$$P(\text{accept}) = e^{-\Delta / T}$$
+
+:::info New Symbols: $\Delta$, $T$ and $e^{-\Delta/T}$
+$\Delta$ (the Greek letter delta) is how much worse the new solution is. If your tour is 50 km and the neighbour is 53 km, then $\Delta = 3$.
+
+$T$ is the temperature. It's only a number we choose. Nothing is actually hot.
+
+$e$ is a constant, about 2.718. You don't need to know anything about it here except the behaviour of this formula. When $\Delta$ is small compared with $T$, the result is close to 1. When $\Delta$ is large compared with $T$, the result is close to 0.
+:::
+
+I didn't get a feeling for this formula until I put numbers in, so here is the same bad move, $\Delta = 3$, at three temperatures.
+
+<Tabs>
+  <TabItem value="hot" label="Hot: T = 10" default>
+
+$$e^{-3/10} = e^{-0.3} \approx 0.74$$
+
+We accept the move 74% of the time. At this temperature the search barely cares that the tour got 3 km longer.
+
+  </TabItem>
+  <TabItem value="warm" label="Warm: T = 2">
+
+$$e^{-3/2} = e^{-1.5} \approx 0.22$$
+
+About one time in five. Small increases still get through often, and large ones have become rare.
+
+  </TabItem>
+  <TabItem value="cold" label="Cold: T = 0.5">
+
+$$e^{-3/0.5} = e^{-6} \approx 0.0025$$
+
+About one time in 400. The search now behaves almost exactly like the local search in Post 71.
+
+  </TabItem>
+</Tabs>
+
+The computer then "flips a coin" with that probability. It picks a random number between 0 and 1, and accepts the move if the number is smaller than $e^{-\Delta/T}$.
+
+The whole algorithm is Post 71's recipe with two extra lines:
+
+```text
+start with some solution, and a high temperature T
+repeat:
+    pick a random neighbour
+    if it is better, move to it
+    otherwise, move to it with probability e^(-Δ/T)
+    lower T a little
+stop when T is almost zero and nothing changes any more
+```
+
+---
+
+## Watching It Cool
+
+This is the landscape from Post 71, with the ball starting in the left valley, where plain local search gets stuck. The bar at the top is the temperature.
+
+<Annealing />
+
+Press **Play** with **Slow** cooling. At first the ball jumps all over the place, including straight up the sides. As the bar shrinks, it spends more and more of its time in the low parts, and by the end it only slides down. **Reset** starts a new run with different random choices.
+
+Then try the other two settings. **No bad moves** is plain local search. **Fast** starts at the same temperature as Slow but cools so quickly that the ball gets only a few uphill moves before it freezes.
+
+The **200 runs** button repeats the whole thing 200 times and counts how often the ball ended in the deepest valley:
+
+| Cooling | Reached the deepest valley |
+|---|---|
+| Slow | 164 of 200 |
+| Fast | 0 of 200 |
+| No bad moves | 0 of 200 |
+
+The zero for Fast surprised me. I expected it to be somewhere in the middle. But from this starting point the ball has to climb out of one valley and cross another, and with only a handful of uphill moves it never makes it. Accepting bad moves doesn't help if you stop accepting them too early.
+
+Slow isn't free either. It used about 1,600 moves per run, and Fast used about 110. And it still failed 36 times out of 200.
+
+---
+
+## How Slowly Is Slowly Enough?
+
+The plan for lowering $T$ is called the **cooling schedule**. The most common one multiplies $T$ by a number slightly below 1 after every move. In the figure, Slow uses 0.997 and Fast uses 0.8.
+
+There's a theorem about this, and at first it sounds like great news. In 1988, Bruce Hajek proved that if the temperature goes down slowly enough, the probability of being at a best solution goes to 1. The schedule looks like this:
+
+$$T = \frac{d}{\ln t}$$
+
+Here $t$ is the number of moves made so far, and $d$ is a constant that has to be at least as large as the deepest "trap" in the landscape: the biggest climb you might need to get out of a valley that isn't the best one.
+
+:::info New Symbol: $\ln t$
+The **natural logarithm**. It undoes powers of $e$, the same way $\log_2$ from Post 5 undoes powers of 2. If $e^{10} \approx 22{,}026$, then $\ln 22{,}026 \approx 10$.
+
+All that matters here is that it grows extremely slowly.
+:::
+
+So does this solve every NP-Hard problem? Let's see how long it takes. Say $d = 1$.
+
+- To cool down to $T = 0.1$ we need $\ln t = 10$, so $t = e^{10}$, about 22,000 moves. Fine.
+- To cool down to $T = 0.02$, which is where the figure stops, we need $\ln t = 50$, so $t = e^{50}$, about $5 \times 10^{21}$ moves. At a billion moves per second, that's more than 160,000 years.
+
+And that's for a landscape with one little ball on it. For a real problem, the guarantee can take longer than checking every solution one by one. So everyone cools faster than the theorem allows and gives up the guarantee.
+
+:::caution A Guarantee You Can't Use
+"Finds the best solution with probability approaching 1" is true for simulated annealing, and you'll see it quoted. It's a statement about infinitely slow cooling. It doesn't give a polynomial-time algorithm for anything NP-Hard, and it says nothing about $\mathcal{P}$ vs $\mathcal{NP}$.
+:::
+
+---
+
+## Chips and Tours
+
+The 1983 paper came from people who were trying to design computers. One of its examples was placing 98 chips on a module of an IBM machine with 100 positions, so that the wires between them would be short and not too crowded. That's the placement problem from Post 60. A move was swapping two chips, or moving a chip to one of the empty positions.
+
+They tried it on the Traveling Salesman too, using moves like the 2-opt swap from Post 71.
+
+Chip designers picked it up quickly. In 1985, Carl Sechen and Alberto Sangiovanni-Vincentelli published a placement program called **TimberWolf** built on annealing. On the circuits they tested, it shortened the total estimated wire length by 45 to 66 percent compared with a standard placement program of that time.
+
+I think the reason it spread so fast is how little you need to know. To use it on a new problem, you write a function that scores a solution and a function that makes a small random change. You don't need a clever theorem about your problem. The same loop works for tours, timetables, chip layouts and seating plans.
+
+The price is that you have to choose the starting temperature, the cooling speed and the size of a move yourself, and bad choices give bad results, as the Fast setting shows. For a well-studied problem like the TSP, a specialised method such as Lin–Kernighan (Post 71) will normally beat it.
+
+:::note Quantum Annealing
+Post 34 mentioned **quantum annealers**. This is the classical idea they're named after. Simulated annealing gets out of a valley by climbing over the side. A quantum annealer is meant to get out partly by tunnelling through it. As Post 34 said, whether that gives a real advantage on hard problems hasn't been settled in its favour.
+:::
+
+:::note Recap
+**Simulated annealing** is local search that sometimes accepts a worse solution, with probability $e^{-\Delta/T}$, where $\Delta$ is how much worse it is and $T$ is a temperature that slowly drops. For $\Delta = 3$, that's 74% at $T = 10$, 22% at $T = 2$ and 0.25% at $T = 0.5$.
+
+It comes from a 1953 physics simulation (Metropolis and co-authors) and was turned into an optimisation method by Kirkpatrick, Gelatt and Vecchi in 1983, and separately by Černý in 1985.
+
+On the example landscape, slow cooling found the deepest valley in 164 of 200 runs; fast cooling and plain local search never did. With logarithmically slow cooling it's guaranteed to find the best solution eventually (Hajek, 1988), but that takes far too long to be useful, so in practice there's no guarantee.
+:::
+
+---
+
+## Up Next
+
+Simulated annealing keeps one solution and pushes it around. Post 73 keeps a whole crowd of solutions at once, and lets the better ones have children.
+
+**Genetic algorithms** borrow their idea from evolution. One of them designed an antenna that went to space in 2006, and it looks like a bent paperclip.
+
+---
+
+*Azeon is an open documentation project by Aziz. If you find an error or want to suggest an improvement, open an issue on the GitHub repository linked in the sidebar.*
