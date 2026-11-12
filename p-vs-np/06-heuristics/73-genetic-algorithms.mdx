@@ -1,0 +1,181 @@
+---
+sidebar_position: 11
+title: "Genetic Algorithms"
+description: "Keep a crowd of solutions instead of one. Let the good ones have children, mix their genes, add a few random mistakes, and repeat. I also checked how much better this is than plain guessing."
+tags: [heuristics, genetic-algorithms, evolution, crossover, mutation, knapsack, optimisation]
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+import GeneticKnapsack from '@site/src/components/GeneticKnapsack';
+
+# Genetic Algorithms
+
+Every method since Post 71 has worked on one solution at a time. You have a tour, or a ball on a landscape, and you keep changing it.
+
+A **genetic algorithm** works on a whole group of solutions. The better ones get to have children, the children are mixtures of their parents, and now and then a child comes out with a random mistake in it. Then the children become the parents and it all happens again.
+
+It's copied from evolution, and the idea is mostly associated with John Holland, whose 1975 book *Adaptation in Natural and Artificial Systems* set out how it works.
+
+---
+
+## Writing a Solution as Genes
+
+Before anything can have children, a solution has to be written as a string, like DNA.
+
+For the knapsack problem from Post 21 that's easy. Use one position per item, with 1 for "pack it" and 0 for "leave it". With the five items from that post, in this order:
+
+| | Tent | Sleeping bag | Food box | Water | Jacket |
+|---|---|---|---|---|---|
+| Weight | 6 kg | 5 kg | 5 kg | 1 kg | 2 kg |
+| Value | 30 | 24 | 24 | 3 | 5 |
+
+the string **01010** means "sleeping bag and water". That's 6 kg, with a value of 27. The limit is 10 kg.
+
+:::info The Vocabulary
+One string is an **individual**. The whole group is the **population**. Each round is a **generation**. The score of an individual is its **fitness**.
+
+For knapsack, the fitness is the total value of the bag, as long as it's within the weight limit. A bag that's too heavy gets a fitness of 0.
+:::
+
+---
+
+## One Family, by Hand
+
+Each generation has three steps: selection, crossover and mutation. I'll do one round on paper with two parents.
+
+<Tabs>
+  <TabItem value="select" label="1. Selection" default>
+
+Pick parents, with a preference for fit ones.
+
+A simple way is a **tournament**: choose two individuals at random and let the better one be a parent. Do it again for the second parent. Weak individuals can still get lucky, but it doesn't happen often.
+
+Say we end up with these two:
+
+- **Parent A:** 01010, sleeping bag and water. 6 kg, value 27.
+- **Parent B:** 00100, only the food box. 5 kg, value 24.
+
+Neither one is good. The best bag for these items is worth 48.
+
+  </TabItem>
+  <TabItem value="cross" label="2. Crossover">
+
+Cut both strings at the same random place and swap the ends. Let's cut after the second gene:
+
+- Parent A: 01 | 010
+- Parent B: 00 | 100
+
+The first child takes the start of A and the end of B: **01100**. That's the sleeping bag and the food box, 10 kg, value 48. **It's the best bag there is.**
+
+The second child takes the start of B and the end of A: **00010**. That's only the water, value 3.
+
+The same cut gave the best possible child and a nearly useless one.
+
+  </TabItem>
+  <TabItem value="mutate" label="3. Mutation">
+
+Go through each child and flip every gene with a small probability. A common choice is $\frac{1}{n}$ for $n$ genes, so about one flip per child.
+
+If the water gene flips in our good child, 01100 becomes **01110**. That weighs 11 kg, which is over the limit, so its fitness drops to 0 and it probably won't have children of its own.
+
+  </TabItem>
+</Tabs>
+
+I picked those parents so that the crossover would work out nicely. Most crossovers aren't that lucky. The hope is that good strings contain good pieces, and that by mixing them often enough, some child ends up with good pieces from both sides.
+
+Most mutations make things worse, like the one above. I wondered why anyone would keep that step, and the figure answers it.
+
+---
+
+## A Population Packing a Bag
+
+Here are 14 items and a limit of 40 kg. Each row is one bag, with the packed items filled in. The best bag is always at the top. Pale rows are too heavy.
+
+<GeneticKnapsack />
+
+Press **Play** with mutation on and watch the best value climb. Then switch mutation **off** and play again.
+
+Without mutation, the rows become identical after a few generations. Crossover can only rearrange genes that are already in the population. Once every bag agrees that item 9 stays home, no mixing will ever bring item 9 back. The population is stuck, and it's stuck for good. Mutation is the only step that can put a lost gene back.
+
+There are $2^{14} = 16{,}384$ possible bags here, few enough to check them all, so I know that the best possible value is 93. Over 200 runs:
+
+| | Found the best bag | Average result |
+|---|---|---|
+| Mutation on, 40 generations | 40 of 200 | 2.5% below the best |
+| Mutation off | 0 of 200 | 9.5% below the best |
+
+---
+
+## Is It Better Than Guessing?
+
+A 20% success rate didn't impress me, so I wanted something to compare it with.
+
+In 40 generations, the algorithm looks at 370 bags: 10 at the start and 9 new ones per generation, since the best bag is always kept. What if you skip the evolution and look at 370 random bags?
+
+Three of the 16,384 bags reach a value of 93. The chance that a random bag misses all three is $\frac{16381}{16384}$, so the chance that at least one of 370 random bags hits is:
+
+$$1 - \left(\frac{16381}{16384}\right)^{370} \approx 7\%$$
+
+So evolution found the best bag about three times as often as guessing with the same amount of work. That's a real improvement. It's also a lot less magical than genetic algorithms usually sound.
+
+And for this problem there's no reason to use one at all. The dynamic programming table from Post 21 finds the exact answer to a small knapsack immediately. A genetic algorithm starts to make sense when you **don't** have a method like that.
+
+---
+
+## When the Genes Don't Fit
+
+Cutting and swapping works when any string is a possible solution. Tours don't behave like that.
+
+Take two tours of five cities, and cut both after the second city:
+
+- Parent A: A, B | C, D, E
+- Parent B: C, A | E, B, D
+
+The start of A with the end of B gives A, B, E, B, D. That visits B twice and never visits C, so it isn't a tour.
+
+One fix is **order crossover**. Keep the start of the first parent, then fill in the missing cities in the order they appear in the second parent. We keep A, B. Parent B's order is C, A, E, B, D, and skipping A and B leaves C, E, D. The child is **A, B, C, E, D**, which is a valid tour with something from both parents.
+
+A lot of the work in a genetic algorithm is like this: finding a way to write solutions, and a way to mix them, so that the children make sense and still resemble their parents. When people get very good results on the TSP this way, they normally also run local search (Post 71) on every child.
+
+---
+
+## The Antenna
+
+The example I like most is from NASA. In 2006, three small satellites were launched for a mission called **Space Technology 5**, and they carried an antenna whose shape came from an evolutionary algorithm.
+
+The engineers, at NASA's Ames Research Center, described an antenna as a set of instructions for how a wire should bend and branch. The fitness came from a simulation of how well the resulting shape would send and receive. The algorithm bred shapes for many generations, and the winner looked like a crooked paperclip. No engineer would have drawn it, but it met the mission's requirements.
+
+It's a good match for the method. The simulation could **score** any shape, but there was no formula that would tell you which shape to build. Checking was possible and constructing wasn't obvious, which is where we've been since Post 9.
+
+---
+
+## No Method Wins Everywhere
+
+We've now seen local search, simulated annealing and genetic algorithms, and I expected to end with a ranking. There's a result that says why I can't give a general one.
+
+In 1997, David Wolpert and William Macready proved the **No Free Lunch theorems**. If you average over **every possible** scoring function, then all search methods that only look at scores perform equally well. Any method that does better than random guessing on some problems has to do worse on others.
+
+That sounds terrible, but almost all of those "possible scoring functions" are pure noise, where the score of one solution tells you nothing about the score of a similar one. Real problems have structure. Moving one stop in a delivery route changes its length a little, not randomly. A search method works when its idea of "a small change" fits the problem.
+
+So the useful question about any of these methods is what it assumes about your problem. A genetic algorithm assumes that pieces of good solutions are worth combining.
+
+:::note Recap
+A **genetic algorithm** keeps a **population** of solutions written as strings. Each generation applies **selection** (fitter individuals are more likely to be parents), **crossover** (children mix the genes of two parents) and **mutation** (random flips). Holland's 1975 book established the idea.
+
+Without mutation, a population becomes identical and gets stuck. On a 14-item knapsack, a small genetic algorithm found the best bag in 40 of 200 runs with mutation and in none without it. Looking at the same number of random bags would succeed about 7% of the time.
+
+Solutions like tours need special crossover rules so that the children are valid. The **No Free Lunch** theorems (Wolpert and Macready, 1997) say that no search method is best when averaged over all possible problems; a method works when it fits the structure of your problem. There's no guarantee of finding the optimum.
+:::
+
+---
+
+## Up Next
+
+Post 74 finishes Phase 6, and I've owed you this one for a while. Post 23 promised to explain why SAT solvers are so good in practice, and Post 13 left out something called the **Tseitin transformation** because I hadn't properly learned it yet.
+
+Now I have. Post 74 does both, and we'll run a small SAT solver by hand.
+
+---
+
+*Azeon is an open documentation project by Aziz. If you find an error or want to suggest an improvement, open an issue on the GitHub repository linked in the sidebar.*
