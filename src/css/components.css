@@ -913,3 +913,71 @@
   color: var(--fig-accent);
   font-weight: 600;
 }
+
+/* ── SAT solver steps (Post 74) ───────────────────────────── */
+
+.az-cdcl {
+  display: grid;
+  gap: 16px;
+}
+
+.az-cdcl__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.az-cdcl__row .az-fig-token {
+  min-width: 66px;
+}
+
+.az-fig ol.az-cdcl__clauses {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.az-fig .az-cdcl__clauses li {
+  margin: 0;
+  padding: 6px 10px;
+  font-size: 13.5px;
+  color: var(--fig-ink);
+  background: var(--fig-well);
+  border: 1px solid var(--fig-line);
+  border-radius: 7px;
+}
+
+.az-fig .az-cdcl__clauses li[data-learned='true'] {
+  border-style: dashed;
+  border-color: var(--fig-line-strong);
+}
+
+.az-fig .az-cdcl__clauses li[data-sat='true'] {
+  color: var(--fig-muted);
+}
+
+.az-fig .az-cdcl__clauses li[data-now='true'] {
+  border-color: var(--fig-accent);
+  background: var(--fig-accent-soft);
+}
+
+.az-fig .az-cdcl__clauses li[data-bad='true'] {
+  border-color: var(--fig-bad);
+  background: var(--fig-bad-soft);
+}
+
+.az-cdcl__n {
+  display: inline-block;
+  width: 20px;
+  font-size: 11px;
+  color: var(--fig-muted);
+}
+
+.az-cdcl__clauses span[data-false='true'] {
+  color: var(--fig-muted);
+  text-decoration: line-through;
+}

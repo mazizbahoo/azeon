@@ -1,0 +1,238 @@
+---
+sidebar_position: 12
+title: "How SAT Solvers Work"
+description: "SAT was the first NP-Complete problem, and today programs solve SAT formulas with huge numbers of variables. We run a tiny solver by hand to see how, and finally do the Tseitin transformation I skipped in Post 13."
+tags: [heuristics, sat, sat-solvers, dpll, cdcl, unit-propagation, clause-learning, tseitin]
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+import SATSolverSteps from '@site/src/components/SATSolverSteps';
+
+# How SAT Solvers Work
+
+SAT is where NP-Completeness started. Post 12 showed that every problem in $\mathcal{NP}$ can be turned into a SAT formula, so if any problem deserves to be called hard, it's this one.
+
+And yet people use SAT solvers every day as ordinary tools. They check chip designs for bugs. Some package managers use one to work out which versions of your software can be installed together. Post 23 mentioned that a Sudoku turned into 729 variables is finished almost instantly.
+
+Trying every assignment for 729 variables would mean $2^{729}$ attempts, so that's obviously not what they do. This post is about what they do.
+
+First I have to pay back something from Post 13.
+
+---
+
+## The Tseitin Transformation, Finally
+
+SAT solvers expect a formula in CNF: an AND of ORs. In Post 13 I said every formula can be converted into that shape, and that I hadn't learned the method, the Tseitin transformation, in detail yet. It turned out to be friendlier than its name. (Grigori Tseitin published it in 1968.)
+
+Here's a small formula that isn't in CNF:
+
+$$(a \wedge b) \vee (c \wedge d)$$
+
+It's an OR of ANDs, the wrong way round.
+
+<Tabs>
+  <TabItem value="multiply" label="The obvious way" default>
+
+You can multiply it out, like brackets in algebra. Choose one variable from the first bracket and one from the second, in every possible way:
+
+$$(a \vee c) \wedge (a \vee d) \wedge (b \vee c) \wedge (b \vee d)$$
+
+That's correct CNF, and it has only 4 clauses. The trouble starts when there are more brackets. With 3 brackets there are $2^3 = 8$ clauses. With 30 brackets there are $2^{30}$, which is more than a billion. The conversion itself explodes before the solver even starts.
+
+  </TabItem>
+  <TabItem value="tseitin" label="Tseitin's way">
+
+Give a **name** to every small part of the formula. Each name is a new variable:
+
+- $p$ stands for $a \wedge b$
+- $q$ stands for $c \wedge d$
+- $r$ stands for $p \vee q$, which is the whole formula
+
+Then write clauses that force each name to mean what it's supposed to mean, and add one last clause saying that $r$ is true.
+
+  </TabItem>
+</Tabs>
+
+How do you force $p$ to mean $a \wedge b$ using only ORs? With three clauses:
+
+- $(\neg p \vee a)$: if $p$ is true, then $a$ must be true.
+- $(\neg p \vee b)$: if $p$ is true, then $b$ must be true.
+- $(p \vee \neg a \vee \neg b)$: if $a$ and $b$ are both true, then $p$ must be true.
+
+Read the first one slowly if it looks strange. An OR needs at least one true literal. If $p$ is true, then $\neg p$ is false, so $a$ has to be the one that saves the clause.
+
+$q$ gets three clauses in the same way. For $r$, which is an OR, the three are $(\neg r \vee p \vee q)$, $(r \vee \neg p)$ and $(r \vee \neg q)$. Then comes the single clause $(r)$.
+
+That's $3 + 3 + 3 + 1 = 10$ clauses. For this tiny formula it's worse than multiplying out. But with 30 brackets, Tseitin's way needs about 120 clauses and the obvious way needs over a billion. The size grows in step with the formula, so the conversion is polynomial.
+
+:::tip Think of It as Labelling Wires
+Post 13 said a formula describes a circuit. Tseitin's trick puts a label on the wire coming out of every gate, then writes down what each gate does. Nothing gets multiplied out, because each gate only talks about its own wires.
+:::
+
+The new formula isn't **equivalent** to the old one, since it has extra variables. But one can be satisfied exactly when the other can, and that's all we need.
+
+---
+
+## Idea 1: Let the Clauses Do the Work
+
+Now the solving. This is the formula we'll use for the rest of the post, with five variables and six clauses:
+
+1. $(\neg x_1 \vee \neg x_3 \vee x_4)$
+2. $(\neg x_1 \vee \neg x_3 \vee \neg x_4)$
+3. $(\neg x_1 \vee x_3 \vee x_5)$
+4. $(\neg x_1 \vee x_3 \vee \neg x_5)$
+5. $(x_1 \vee x_2 \vee x_3)$
+6. $(x_1 \vee \neg x_2 \vee x_5)$
+
+Suppose we've guessed $x_1 = \text{true}$ and $x_3 = \text{true}$. Look at clause 1. The first two literals are now false, so the clause has only one chance left: $x_4$ **must** be true. We don't have to guess it.
+
+A clause with exactly one unset literal and everything else false is called a **unit clause**, and filling in the forced value is **unit propagation**. One forced value often creates another unit clause, which forces another value, and so on. In a real solver, one guess can set thousands of variables like this. It's the same thing you do in Sudoku when a cell has only one possible digit left.
+
+---
+
+## Idea 2: Guess, and Back Up When It Breaks
+
+Put guessing and propagation together and you get the basic algorithm. It's called **DPLL**, after Martin Davis, Hilary Putnam, George Logemann and Donald Loveland, who developed it in two papers in the early 1960s.
+
+```text
+repeat:
+    propagate every forced value
+    if some clause is completely false:
+        go back to the last guess and flip it
+    otherwise, if every variable is set:
+        done, the formula is satisfied
+    otherwise:
+        guess a value for an unset variable
+```
+
+If both values of the very first guess fail, the formula is **unsatisfiable**, and the solver has proved it. That's something the local search methods in Post 71 can never do.
+
+The figure runs this on our six clauses. Choose **Just backtrack** first and step through it. It always tries the variables in order and tries true before false.
+
+<SATSolverSteps />
+
+It guesses $x_1$, $x_2$ and $x_3$ true, and hits a conflict. It flips $x_3$, and hits another. So it goes back to $x_2$, flips that, and tries $x_3$ again. **The same two conflicts happen a second time.**
+
+Look at clauses 1 to 4 and you'll see why. None of them contains $x_2$. Changing $x_2$ had no chance of helping, and the solver didn't notice. It needs 4 conflicts to find out that $x_1$ can't be true.
+
+With one useless variable that costs a few extra steps. With 50 useless variables between the bad guess and the conflict, it could repeat the same failure $2^{50}$ times.
+
+---
+
+## Idea 3: Learn From the Conflict
+
+This is the big one. When something breaks, don't just undo the last guess. Work out **why** it broke, and write that down as a new clause.
+
+Switch the figure to **Learn a clause** and step to the first conflict. Then look at the two clauses involved:
+
+- Clause 1 says: if $x_1$ and $x_3$ are true, then $x_4$ is true.
+- Clause 2 says: if $x_1$ and $x_3$ are true, then $x_4$ is false.
+
+$x_4$ can't be both, so $x_1$ and $x_3$ can't both be true. As a clause:
+
+$$(\neg x_1 \vee \neg x_3)$$
+
+That's clause 7, and $x_2$ isn't in it. The solver now knows that $x_2$ had nothing to do with the problem. So it doesn't go back to $x_2$. It jumps over it, straight back to $x_1$, and the new clause immediately forces $x_3 = \text{false}$.
+
+That leads to a second conflict, this time in clauses 3 and 4. Working backwards the same way, and using clause 7, gives a clause with a single literal: $(\neg x_1)$. So $x_1$ is false, for good. The solver finishes without any more trouble, after **2 conflicts instead of 4**.
+
+This is called **conflict-driven clause learning**, or **CDCL**. It appeared in a solver called GRASP by João Marques-Silva and Karem Sakallah in 1996. Every clause it learns follows from the original formula, so it never rules out a real solution. It only stops the solver from walking into the same wall twice.
+
+---
+
+## Idea 4: Make It Fast
+
+After GRASP, a lot of the progress was engineering. In 2001, a solver called **Chaff**, from a group at Princeton, made two changes that almost everyone copied.
+
+<Tabs>
+  <TabItem value="watch" label="Watch two literals" default>
+
+Solvers spend most of their time on unit propagation: after each new value, find out which clauses became unit. Checking every clause every time is slow when there are millions.
+
+Chaff watches only **two** unset literals in each clause. As long as both are still open, the clause can't be unit, so there's no reason to look at it. The solver visits a clause only when one of its two watched literals becomes false.
+
+  </TabItem>
+  <TabItem value="vsids" label="Guess where the trouble is">
+
+Our figure guesses variables in order. Chaff keeps a score for each variable that goes up when it appears in a newly learned clause, and all the scores slowly fade over time. Then it guesses the variable with the highest score.
+
+So the solver concentrates on the variables that have been causing conflicts recently. This rule is called **VSIDS**.
+
+  </TabItem>
+  <TabItem value="restart" label="Restart often">
+
+Modern solvers also throw away all their current guesses regularly and start from the top. It sounds wasteful, but the learned clauses and the scores are kept, so the second attempt starts out much better informed than the first.
+
+It's a relative of the random restarts in Post 71, except that this one remembers things.
+
+  </TabItem>
+</Tabs>
+
+---
+
+## A Proof of 200 Terabytes
+
+My favourite thing ever done with a SAT solver started as a puzzle about whole numbers.
+
+A **Pythagorean triple** is three whole numbers with $a^2 + b^2 = c^2$, like 3, 4, 5. Can you colour every whole number red or blue so that no triple has all three numbers in the same colour?
+
+For the numbers from 1 to $n$, that's a SAT formula. Let $x_k$ be true if $k$ is red. Every triple gives two clauses. For 3, 4, 5:
+
+$$(x_3 \vee x_4 \vee x_5) \wedge (\neg x_3 \vee \neg x_4 \vee \neg x_5)$$
+
+The first says they aren't all blue, and the second says they aren't all red.
+
+In 2016, Marijn Heule, Oliver Kullmann and Victor Marek settled it. Up to 7,824 it can be done. Up to **7,825** it can't. There are 9,472 triples in that range, and $2^{7825}$ possible colourings, which is a number with 2,356 digits. They split the problem into a huge number of smaller ones and used CDCL solvers on 800 processor cores for about two days. The proof took up almost 200 terabytes.
+
+No person will ever read it. A separate, much simpler program checked it step by step, which connects back to Post 26: a proof that something is unsatisfiable may be extremely long, but it can still be checked.
+
+---
+
+## So Is SAT Easy?
+
+No. Clause learning doesn't change the worst case.
+
+Post 26 mentioned the **pigeonhole principle**: $n + 1$ pigeons don't fit into $n$ holes. Written as a SAT formula, it's obviously unsatisfiable to a person. But every step a CDCL solver takes can be written as a step of **resolution**, the proof method from Post 26, and Armin Haken proved in 1985 that resolution needs exponentially long proofs for it. So no clever guessing order can save a plain CDCL solver there. A formula with a few hundred variables can defeat a solver that handles a million variables from a chip design.
+
+:::info News About the Worst Case
+For a long time the standard belief was the **exponential time hypothesis** (Russell Impagliazzo and Ramamohan Paturi, 1999): solving 3-SAT with $n$ variables takes $2^{cn}$ steps for some fixed $c > 0$.
+
+At the end of October 2026, OpenAI announced a proof that this is **false**, with a version checked by the proof-checking program Lean. Anthropic followed with its own paper. The new algorithm takes about $2^{n \log\log n / \sqrt{\log n}}$ steps, ignoring constants. That grows slightly slower than $2^{cn}$ for every fixed $c$, but it's still far bigger than any polynomial, so it doesn't settle $\mathcal{P}$ vs $\mathcal{NP}$. Nobody expects it to replace CDCL in practice either.
+
+Experts are still studying the proofs, and I haven't worked through them. There's more on this in Post 78.
+:::
+
+Why real formulas are so much easier than the worst case isn't fully understood. The usual explanation is **structure**. A formula that comes from a chip or a timetable has parts that mostly talk to their neighbours, and many of its variables are decided by a few others. Clause learning is good at finding those few. But as far as I can tell, nobody has a complete theory that predicts which formulas will be easy.
+
+:::note Recap
+The **Tseitin transformation** (1968) converts any formula into CNF by giving each gate's output its own variable. The size grows in proportion to the formula instead of exponentially, and satisfiability is preserved.
+
+**DPLL** (early 1960s) guesses values, uses **unit propagation** to fill in forced ones, and backtracks on a conflict. **CDCL** (GRASP, 1996) analyses each conflict, **learns a clause** that explains it, and jumps back past guesses that had nothing to do with it. On our example that took 2 conflicts instead of 4. Chaff (2001) added watched literals and conflict-based guessing.
+
+SAT solvers settled the Boolean Pythagorean triples problem in 2016 (possible up to 7,824, impossible at 7,825). In the worst case they still need exponential time, for example on pigeonhole formulas.
+:::
+
+---
+
+## Phase 6 Is Complete
+
+- **Post 63:** the options when a problem is NP-Hard.
+- **Posts 64 to 67:** approximation, with a guarantee on how far off you can be.
+- **Posts 68 to 70:** greedy algorithms and dynamic programming, and where each one stops working.
+- **Posts 71 to 73:** local search, simulated annealing and genetic algorithms, which give good answers without a promise.
+- **Post 74:** SAT solvers, which give exact answers without a promise about time.
+
+Every one of them gives something up: exactness, a guarantee or a time limit. If $\mathcal{P} \neq \mathcal{NP}$, you always have to.
+
+---
+
+## Up Next
+
+There are six posts left, and they're all in Phase 7, the Final Verdict.
+
+Post 75 takes the answer almost nobody believes and takes it seriously. Suppose someone proves $\mathcal{P} = \mathcal{NP}$ tomorrow. What actually happens? In Post 10 I gave a dramatic answer. I'd write it more carefully now.
+
+---
+
+*Azeon is an open documentation project by Aziz. If you find an error or want to suggest an improvement, open an issue on the GitHub repository linked in the sidebar.*
