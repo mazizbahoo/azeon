@@ -1,0 +1,162 @@
+---
+sidebar_position: 1
+title: "If P = NP"
+description: "Suppose someone proves P = NP tomorrow. What breaks, what gets better, and what stays exactly as hard as before? In Post 10 I gave a dramatic answer. This is a more careful one."
+tags: [final-verdict, p-equals-np, cryptography, optimisation, godel, proof-search]
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+import PolynomialClock from '@site/src/components/PolynomialClock';
+
+# If P = NP
+
+In Post 10 I described the world where $\mathcal{P} = \mathcal{NP}$. I wrote that drug discovery would "transform overnight" and that the foundation of internet security would dissolve.
+
+I'd only just learned the definitions. Now, 65 posts later, I still think that world would be a very strange one, but I'd take back the word "overnight".
+
+This post goes through what would really follow from a proof.
+
+---
+
+## First: Which Proof?
+
+"Someone proved $\mathcal{P} = \mathcal{NP}$" could mean three very different things.
+
+<Tabs>
+  <TabItem value="fast" label="A fast algorithm" default>
+
+A real algorithm for SAT that takes something like $n^2$ or $n^3$ steps with a reasonable constant. You could download it and run it.
+
+This is the version people have in mind when they talk about the end of encryption.
+
+  </TabItem>
+  <TabItem value="slow" label="A slow polynomial">
+
+A real algorithm, but one that takes $n^{100}$ steps, or $n^3$ steps multiplied by a constant with a thousand digits. It proves the theorem, wins the million dollars and is useless on every computer that will ever exist.
+
+  </TabItem>
+  <TabItem value="none" label="No algorithm at all">
+
+A proof that a polynomial-time algorithm must exist, without showing what it is. Post 49 explained how that can happen, with the Robertson–Seymour theorem.
+
+  </TabItem>
+</Tabs>
+
+All three would settle the question mathematically. Only the first would change your Tuesday.
+
+You can see how much the exponent matters here. The slider sets $k$ in $n^k$, and the second row is plain brute force, $2^n$.
+
+<PolynomialClock />
+
+Set $n = 50$ and the exponent to 10. The polynomial algorithm takes about 3 years, and brute force takes about 13 days. Eventually the polynomial wins, because an exponential always loses in the end, but "in the end" can be a long way beyond any input you care about.
+
+With $n = 1000$, an $n^3$ algorithm takes one second. An $n^6$ algorithm takes about 32 years.
+
+So for the rest of this post I'll assume the best case: a fast, practical algorithm. Keep in mind that this is an extra assumption on top of $\mathcal{P} = \mathcal{NP}$.
+
+---
+
+## From Yes and No to Real Answers
+
+$\mathcal{P}$ and $\mathcal{NP}$ are about yes/no questions. If all we got was a machine that says "yes, a solution exists", that would be a bit disappointing.
+
+Post 36 showed that for SAT you can always turn that into an actual solution, and I said I'd come back to it. The trick works far beyond SAT. Here it is for factoring.
+
+Say you have a fast machine that answers this question: **does $N$ have a factor between $a$ and $b$?** That's a question in $\mathcal{NP}$, because the factor itself is the certificate. Let $N = 91$. If 91 isn't prime, it must have a factor of 9 or less, because two factors that are both bigger than $\sqrt{91} \approx 9.5$ would multiply to more than 91. So we search from 2 to 9:
+
+- Is there a factor from 2 to 5? **No.**
+- Is there a factor from 6 to 7? **Yes.**
+- Is 6 a factor? **No.** Then it's 7.
+
+Three questions, and $91 = 7 \times 13$. Every question cuts the range in half. For an RSA number with 2,048 bits, the range up to the square root has about $2^{1024}$ numbers in it, so halving takes about 1,024 questions. A fast yes/no machine would hand you the private key almost immediately.
+
+The same goes for routes. "Is there a tour shorter than 500 km?" Yes. "Shorter than 400?" No. "Shorter than 450?" After enough questions you know the exact length of the shortest tour, and then you can find the tour by asking about one road at a time.
+
+So with $\mathcal{P} = \mathcal{NP}$ you'd get the solutions, and the best ones too.
+
+---
+
+## What Breaks
+
+**Public-key cryptography.** RSA goes, as we just saw. So does every other scheme of this kind, including the newer ones designed to survive quantum computers. In all of them there's a private key that matches a public key, and checking a match is fast. That makes finding it an $\mathcal{NP}$ search.
+
+**Passwords.** Post 53 covered this. "Find an input with this hash" is also an $\mathcal{NP}$ search, so a stolen list of hashes would be a stolen list of passwords.
+
+**Ordinary secret-key encryption**, like AES. If you've seen a message together with its encrypted version, a guessed key can be checked quickly, so it can be found quickly.
+
+**Bitcoin and similar systems**, since mining is a search for an input whose hash is small enough, and signatures are public-key cryptography.
+
+What survives is the **one-time pad** from Post 10, where the key is as long as the message, is truly random and is used only once. Every possible message fits the ciphertext equally well, so there's nothing to check and nothing to search for. The hard part is getting the key to the other person, which is the problem public-key cryptography was invented to solve.
+
+---
+
+## What Gets Better
+
+Most of Phase 5 becomes easy in the good sense. Delivery routes, crew schedules, chip layouts, server packing: you'd get the best possible plan instead of a good one.
+
+But remember Post 62. For companies that already use good solvers, the gap to the optimum is often a few percent or less, and the bigger losses come from bad data and bad models. A perfect schedule for the wrong demand forecast is still wrong. Those companies would save real money, and it would look like an improvement, not a revolution.
+
+I think two other things would matter more.
+
+<Tabs>
+  <TabItem value="proofs" label="Mathematics" default>
+
+Take a mathematical statement and a length limit. "Is there a proof of this, at most a million symbols long, that a proof checker accepts?" A proof can be checked in time that's polynomial in its length, so this is an $\mathcal{NP}$ question. With a fast algorithm, you could simply ask.
+
+Kurt Gödel saw this before $\mathcal{P}$ and $\mathcal{NP}$ had names. In March 1956 he wrote a letter to John von Neumann asking how fast a machine could decide whether a statement has a proof of length $n$. If it took only about $n$ or $n^2$ steps, he wrote, this would have "consequences of the greatest importance", because a machine could then replace the mathematician's thinking on yes-or-no questions. That's fifteen years before Cook's paper. The letter only became widely known in the late 1980s.
+
+There's an old joke that if you prove $\mathcal{P} = \mathcal{NP}$ in the useful way, you win all the Millennium Prizes, because your algorithm can go and find the other proofs.
+
+  </TabItem>
+  <TabItem value="learning" label="Learning from data">
+
+Suppose you have a pile of examples and you want the **smallest** circuit that explains all of them. Checking a given circuit is quick: run it on every example. So finding the smallest one would be quick too.
+
+A short explanation that fits a lot of data usually says something true about where the data came from. Today's machine learning looks for good explanations with the kind of downhill search from Post 57. This would find the best one directly.
+
+  </TabItem>
+</Tabs>
+
+---
+
+## What Stays Hard
+
+This is the part I had wrong in my head for most of this series. I thought of $\mathcal{P} = \mathcal{NP}$ as "computers can now do everything". They couldn't.
+
+- **The Halting Problem** stays unsolvable. Turing's proof (Post 46) has nothing to do with speed.
+- **Problems that need exponential time** still need it. $\mathcal{P} \neq \mathcal{EXP}$ is a proven theorem (Post 29), so chess on an $n \times n$ board stays out of reach whatever happens to $\mathcal{NP}$.
+- **Counting** might stay hard. The permanent from Post 44 asks how many solutions there are, and nobody knows how to get from "$\mathcal{P} = \mathcal{NP}$" to a fast exact way of counting.
+- **Anything you can't check.** The algorithm finds things that a program can recognise. "Find a drug molecule with this shape" could work. "Find a drug that's safe in people" doesn't, because there's no program that can check it. You still need the clinical trial.
+
+That last one is what I'd add to Post 10 if I were writing it today. $\mathcal{P} = \mathcal{NP}$ makes finding as easy as checking. For a lot of the problems people care about, we don't know how to check either.
+
+---
+
+## Why I Don't Expect It
+
+Everything in this post would follow from one good algorithm for one NP-Complete problem. There are thousands of them, from different fields, and people have been trying to solve them well since before the term existed. Any single success would have been enough.
+
+There's also something about the consequences themselves that bothers me. In this world, whoever can check a proof can find one, and spotting a good explanation is as easy as coming up with it. It doesn't feel like the world I live in.
+
+A feeling isn't a proof, of course. Post 77 looks at what the experts think and how good their reasons are.
+
+:::note Recap
+A proof of $\mathcal{P} = \mathcal{NP}$ could come with a fast algorithm, with a useless one, or with none. Only a fast one has practical consequences: at $n = 50$, an $n^{10}$ algorithm is slower than brute force.
+
+With a fast algorithm, yes/no answers turn into actual solutions by asking repeated questions. All public-key cryptography, password hashing and practical secret-key encryption would break; the one-time pad would survive. Optimisation would become exact, and finding mathematical proofs of reasonable length would become routine, as Gödel noticed in 1956.
+
+The Halting Problem and EXP-complete problems would stay as hard as they are, exact counting might, and nothing would change for goals that a program can't check.
+:::
+
+---
+
+## Up Next
+
+Post 76 takes the other side. Suppose $\mathcal{P} \neq \mathcal{NP}$ is proven. Most people assume that means cryptography is safe, and it doesn't.
+
+There are at least four different worlds hiding inside "$\mathcal{P} \neq \mathcal{NP}$", and in one of them problems are hard **and** encryption is impossible.
+
+---
+
+*Azeon is an open documentation project by Aziz. If you find an error or want to suggest an improvement, open an issue on the GitHub repository linked in the sidebar.*

@@ -981,3 +981,17 @@
   color: var(--fig-muted);
   text-decoration: line-through;
 }
+
+/* ── Sliders for the polynomial clock (Post 75) ───────────── */
+
+.az-poly__slider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--fig-ink);
+}
+
+.az-poly__slider span {
+  min-width: 92px;
+}
