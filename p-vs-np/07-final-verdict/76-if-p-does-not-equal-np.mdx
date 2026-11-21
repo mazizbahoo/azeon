@@ -1,0 +1,160 @@
+---
+sidebar_position: 2
+title: "If P ≠ NP"
+description: "A proof that P ≠ NP wouldn't make encryption safe. Russell Impagliazzo described five worlds we might be living in, and P ≠ NP only rules out one of them."
+tags: [final-verdict, p-not-equal-np, impagliazzo, five-worlds, average-case, one-way-functions, cryptography]
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+# If P ≠ NP
+
+This is the answer almost everyone expects. So what would change if somebody proved it tomorrow?
+
+On the day itself, very little. Your phone, your bank and every delivery company already run as if $\mathcal{P} \neq \mathcal{NP}$ were true. Nobody is waiting for the proof before they encrypt anything.
+
+I used to go one step further and assume that a proof would at least make encryption officially safe. It wouldn't. $\mathcal{P} \neq \mathcal{NP}$ says less than it seems to, and this post is about the gap.
+
+---
+
+## What the Statement Says
+
+$\mathcal{P} \neq \mathcal{NP}$ means that no polynomial-time algorithm solves SAT correctly on **every** input. To make that true, it's enough that every fast algorithm fails on **some** inputs.
+
+It doesn't say how many inputs are hard, or how to find one. Maybe the hard formulas are extremely rare, and every formula you'd ever meet in real life is easy.
+
+We've already seen that these are different things. Post 74 ended with SAT solvers that handle enormous formulas from chip design and then fail on a small one about pigeons. Post 16 proved that Vertex Cover is NP-Complete, but on a map where the roads form a straight line it's trivial.
+
+:::info Two Kinds of Hard
+**Worst-case hard:** every fast algorithm fails on at least some inputs. This is what $\mathcal{P} \neq \mathcal{NP}$ is about.
+
+**Average-case hard:** there's a way to produce inputs at random so that every fast algorithm fails on a noticeable share of them.
+:::
+
+Cryptography needs the second one. When your browser creates a key, it picks one at random. It's no comfort that some key out there is hard to break. **Yours** has to be hard to break.
+
+---
+
+## Even That Isn't Enough
+
+Suppose we do have average-case hardness: a way of producing SAT formulas at random that nobody can solve. Can we build encryption from it?
+
+Think about what a password system needs. You need a problem that's hard for everybody else, and you need to **know the answer yourself**. If I give you a random formula that nobody can solve, then you can't solve it either, so it's useless as a lock.
+
+What we want is a way to produce a hard problem **together with** its solution. That's a **one-way function**, from Post 41: start from the solution $x$ and compute $f(x)$ quickly, in such a way that nobody can get back from $f(x)$ to an $x$ that fits.
+
+And one-way functions still aren't enough for everything. They give you secret-key encryption, where both sides already share a key. For **public-key** cryptography, where two strangers can agree on a secret while someone listens, no one knows how to build it from a one-way function alone. RSA relies on more specific structure.
+
+So there's a staircase, and each step asks for more than the one before:
+
+1. Some $\mathcal{NP}$ problems are hard in the worst case ($\mathcal{P} \neq \mathcal{NP}$).
+2. Some are hard on average.
+3. Some hard problems can be produced together with their solutions (one-way functions).
+4. Some of those have the special structure needed for public keys.
+
+If a step is true, all the ones above it in this list are true too. Nobody has proved that any step leads down to the next one.
+
+---
+
+## Five Worlds
+
+In 1995, Russell Impagliazzo gave names to the places where the staircase could stop. He called them five possible worlds, and we live in exactly one of them. We don't know which.
+
+To explain them he used the old story about Carl Friedrich Gauss. The teacher wants to keep the class busy, so he tells them to add up the numbers from 1 to 100, and young Gauss has the answer right away. Impagliazzo asks: in each world, could the teacher come up with a problem that Gauss can't solve? To be fair, the teacher has to be able to show the solution afterwards.
+
+<Tabs>
+  <TabItem value="algorithmica" label="Algorithmica" default>
+
+$\mathcal{P} = \mathcal{NP}$, or something just as good in practice.
+
+This is the world of Post 75. If the teacher can check an answer, Gauss can find it. The teacher has no chance.
+
+  </TabItem>
+  <TabItem value="heuristica" label="Heuristica">
+
+$\mathcal{P} \neq \mathcal{NP}$, but problems are easy **on average**.
+
+Hard problems exist, but finding one is itself hard. The teacher could spend a week looking for a problem that takes Gauss a week. For everyday life this is close to Algorithmica: your scheduling problem is almost certainly easy, and there's still no cryptography.
+
+  </TabItem>
+  <TabItem value="pessiland" label="Pessiland">
+
+Problems are hard on average, but there are **no one-way functions**.
+
+The teacher can easily write down a problem that Gauss can't solve. But then the teacher can't solve it either, so all he can do is embarrass both of them.
+
+Impagliazzo considered this the worst of the five. You get all the disadvantages of hard problems and no encryption to make up for it.
+
+  </TabItem>
+  <TabItem value="minicrypt" label="Minicrypt">
+
+One-way functions exist, but **public-key** cryptography doesn't.
+
+Now the teacher can win. He starts from a solution, builds the problem around it, and Gauss is stuck. Passwords, secret-key encryption and digital signatures all work. But two strangers can't agree on a secret over an open line, so they would have to meet first.
+
+  </TabItem>
+  <TabItem value="cryptomania" label="Cryptomania">
+
+Public-key cryptography exists.
+
+The teacher and one student can discuss a problem out loud in front of the whole class, and at the end that student knows the answer and Gauss doesn't. This is what your browser does whenever it connects to a website it has never seen before.
+
+  </TabItem>
+</Tabs>
+
+Here they are next to the staircase:
+
+| World | Hard in the worst case | Hard on average | One-way functions | Public keys |
+|---|---|---|---|---|
+| **Algorithmica** | No | No | No | No |
+| **Heuristica** | Yes | No | No | No |
+| **Pessiland** | Yes | Yes | No | No |
+| **Minicrypt** | Yes | Yes | Yes | No |
+| **Cryptomania** | Yes | Yes | Yes | Yes |
+
+$\mathcal{P} \neq \mathcal{NP}$ is only the first column. A proof of it would rule out the first row (at least in the strict sense) and leave us with four worlds to choose from. In two of those four, your passwords aren't safe.
+
+---
+
+## Which One Is Ours?
+
+We act as if it's Cryptomania. RSA has been public since 1977 and nobody has published a fast way to break it on an ordinary computer. If that's because it can't be done, then the last column is a Yes.
+
+But that's evidence from failed attacks, not a proof. Post 33 showed that a large quantum computer would break RSA. The replacements that are being rolled out now are based on other problems, mostly about lattices, and the reason to trust them is the same: many people have tried and failed.
+
+Finding out for certain is much harder than $\mathcal{P}$ vs $\mathcal{NP}$. To prove we're in Cryptomania you would have to prove $\mathcal{P} \neq \mathcal{NP}$ along the way, and then keep going down three more steps.
+
+---
+
+## So Would a Proof Be Worth Anything?
+
+If a proof of $\mathcal{P} \neq \mathcal{NP}$ doesn't change what anyone can compute and doesn't secure anything, it's fair to ask why it's worth a million dollars.
+
+I see three reasons.
+
+**It would tell us when to stop looking.** Today, "this is NP-Hard" means "probably hopeless". After a proof it would mean "hopeless, in general", and all of Phase 6 would change from what we do in the meantime to what we do, full stop.
+
+**The technique would matter more than the answer.** Post 50 showed that three whole families of proof methods can't work. A real proof has to contain an idea that goes around all of them, and that idea could probably be used on the next steps of the staircase as well.
+
+**It would say something about the limits of any mind.** The statement covers every algorithm, including the ones nobody has thought of yet. It would mean there are questions where recognising the answer is easy and finding it is not, and that no amount of cleverness will ever close that gap.
+
+:::note Recap
+$\mathcal{P} \neq \mathcal{NP}$ says that some problems are hard in the **worst case**. Cryptography needs problems that are hard **on average**, that can be produced together with their solutions (**one-way functions**), and, for public keys, that have extra structure. None of these is known to follow from the one before.
+
+Impagliazzo (1995) described five worlds: **Algorithmica** ($\mathcal{P} = \mathcal{NP}$ or close to it), **Heuristica** (hard only in rare cases), **Pessiland** (hard on average, no one-way functions), **Minicrypt** (one-way functions, no public keys) and **Cryptomania** (public-key cryptography). A proof of $\mathcal{P} \neq \mathcal{NP}$ would leave four of them.
+
+We behave as if we live in Cryptomania, but nobody can prove it.
+:::
+
+---
+
+## Up Next
+
+We've now looked at both answers. Post 77 asks what the people who work on this believe, and there's real data: William Gasarch has asked them three times, in 2002, 2012 and 2019.
+
+It also asks how much that's worth, because this autumn several things that most experts believed turned out to be false.
+
+---
+
+*Azeon is an open documentation project by Aziz. If you find an error or want to suggest an improvement, open an issue on the GitHub repository linked in the sidebar.*
