@@ -1,0 +1,147 @@
+---
+sidebar_position: 3
+title: "What the Experts Believe"
+description: "Since 2002, William Gasarch has asked researchers three times whether P = NP. The numbers, the reasons behind them, the people who disagree, and why a poll isn't a proof."
+tags: [final-verdict, consensus, gasarch, polls, open-problems, p-vs-np]
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+import PollChart from '@site/src/components/PollChart';
+
+# What the Experts Believe
+
+I've written "most researchers believe $\mathcal{P} \neq \mathcal{NP}$" in many of these posts. It's time to say where that comes from.
+
+It comes mostly from one person. William Gasarch, a computer scientist at the University of Maryland, has asked the question in a proper poll three times and published all the answers.
+
+---
+
+## Three Polls
+
+<PollChart />
+
+In 2002 he got exactly 100 answers, and 61 of them said $\mathcal{P} \neq \mathcal{NP}$. In 2012 it was 126 out of 152. In 2019 it was 109 out of 124.
+
+I noticed two things in this chart.
+
+The first is that in 2002, 30 people out of 100 gave some other answer. Most of those said they didn't know. By 2019 that group had disappeared. Part of the reason is boring: the third poll was done with an online form, and the form offered YES and NO. Gasarch says so himself. So the jump from 61% to 88% isn't only people changing their minds.
+
+The second is that the share who think $\mathcal{P} = \mathcal{NP}$ hasn't gone away. It was 9 people in 2002, 12 in 2012 and 15 in 2019.
+
+In the 2019 poll he also looked separately at the people known to have thought seriously about the problem. Among those, **99%** said $\mathcal{P} \neq \mathcal{NP}$. Among everybody else it was 87%.
+
+:::caution What These Polls Are
+Nobody was picked at random. Gasarch asked for answers, and the people who felt like answering did. So these numbers describe the people who replied, and they're a rough guide to the field, not an exact measurement.
+:::
+
+---
+
+## When Will We Know?
+
+He also asked when the question would be settled.
+
+| | Before 2100 | After 2100, or never | Don't know |
+|---|---|---|---|
+| 2002 (100 people) | 62 | 17 | 21 |
+| 2012 (152 people) | 81 | 63 | 8 |
+| 2019 (124 people) | 84 | 40 | 0 |
+
+In 2002, five people guessed it would be done by 2009. That didn't happen. In the 2019 poll Ryan Krusinga wrote that it would be solved "sooner than people think due to advancements in artificial intelligence". I'd have smiled at that a year ago. More on it in Post 78.
+
+My favourite question is from 2019, and it was only for people who believe $\mathcal{P} \neq \mathcal{NP}$. Imagine that three experts you trust knock on your door at 3 in the morning and tell you the problem has been **solved**, then run off without saying which way it went. What do you think the answer was?
+
+It's a clever question, because most people hold two beliefs that pull against each other. They think $\mathcal{P} \neq \mathcal{NP}$, and they also think we're nowhere near being able to prove it. A proof of $\mathcal{P} = \mathcal{NP}$ could in principle be one good algorithm that somebody finds by surprise. So if it's solved **tonight**, maybe it went the other way.
+
+Of 89 people, 72 stayed with $\mathcal{P} \neq \mathcal{NP}$ and 17 switched. Gasarch said that he would have switched. I think I would too.
+
+---
+
+## Why They Believe It
+
+None of these is a proof. Here are the arguments that come up most, with what I think each one is worth.
+
+<Tabs>
+  <TabItem value="tried" label="Nobody has found an algorithm" default>
+
+There are thousands of NP-Complete problems, from logistics, biology, games and chip design. A fast algorithm for any one of them would solve all of them. People in all those fields have been trying for decades, with money at stake, and nobody has succeeded.
+
+It's the most common argument, and it's decent evidence. Its weakness is that we're also bad at proving algorithms **don't** exist, so "nobody has found one" may say as much about us as about the problem.
+
+  </TabItem>
+  <TabItem value="line" label="The line keeps holding">
+
+This one convinces me more. Post 65 said that Vertex Cover can be approximated within a factor of 2, and that getting below about 1.41 is NP-Hard. The algorithms come up to a certain point from one side, and the hardness proofs come up to a point from the other.
+
+If $\mathcal{P} = \mathcal{NP}$, all those hardness results are about nothing, and the algorithms should occasionally cross the line. In thousands of papers, that has never happened. An algorithm crossing it even once would prove $\mathcal{P} = \mathcal{NP}$. Scott Aaronson has made this argument in detail.
+
+  </TabItem>
+  <TabItem value="crypto" label="Cryptography seems to work">
+
+If $\mathcal{P} = \mathcal{NP}$ in a practical way, there's no public-key encryption (Post 75). People have had every reason to break it for fifty years, and we're still using it.
+
+This only counts against a **practical** algorithm, though. It says nothing about an $n^{100}$ one.
+
+  </TabItem>
+  <TabItem value="world" label="The world would look different">
+
+In a world with $\mathcal{P} = \mathcal{NP}$, coming up with a proof is no harder than checking it. Our experience is the opposite, in mathematics and outside it.
+
+I find this one the most natural and the least reliable. Experience only covers small cases and human-sized thinking.
+
+  </TabItem>
+</Tabs>
+
+---
+
+## The People Who Disagree
+
+The best-known name on the other side is Donald Knuth, who came up in Post 49. He thinks $\mathcal{P} = \mathcal{NP}$ is likely to be true, but in a useless way: some polynomial-time algorithm exists among all the infinitely many programs, and we'll probably never know what it is.
+
+Others don't claim $\mathcal{P} = \mathcal{NP}$. They just think 88% is too confident. In the 2019 poll, Dmytro Taranovsky agreed with the majority, but wrote that "we fundamentally do not understand computation". After spending all of Phase 4 on proof methods that can't work, I have some sympathy for that.
+
+---
+
+## Experts Have Been Wrong Before
+
+Complexity theory has a history of surprises.
+
+- For years people expected $\mathcal{NL}$, the class of problems solvable with a tiny amount of memory and lucky guessing, to be different from its mirror image $co\mathcal{NL}$. In 1987, Neil Immerman and Róbert Szelepcsényi independently proved that they're equal, with a short argument.
+- $\mathcal{IP} = \mathcal{PSPACE}$ (Post 42) was a shock in 1990. There was even an oracle result pointing the other way.
+- This autumn there were several at once. The **exponential time hypothesis** from Post 74, which a large part of the field used as a starting assumption, was announced to be false at the end of October. Around the same time came an algorithm that beats a widely believed speed limit for a problem called **3SUM**: given a list of numbers, do three of them add up to zero? Most people expected that nothing could be much faster than $n^2$. The new algorithm takes about $n^{1.9992}$.
+
+$n^{1.9992}$ is a funny number, and nobody will notice the difference in practice. But "it can't be done" was believed by nearly everyone, and it was wrong.
+
+Does that make me doubt $\mathcal{P} \neq \mathcal{NP}$? A little less than I expected, and here's why. Those beliefs were about **exact** speeds: is it $n^2$, or slightly less than $n^2$? A small improvement was enough to break them. $\mathcal{P} = \mathcal{NP}$ would need the whole gap between exponential and polynomial to disappear. The new 3-SAT algorithm shaved something off the exponent and is still nowhere near polynomial.
+
+It does make me more careful with the word "obviously".
+
+---
+
+## What I Think
+
+I believe $\mathcal{P} \neq \mathcal{NP}$. I believed it when I started too, but then it was only because everybody said so.
+
+Now my reason is the second tab above. I've gone through enough reductions in Phase 2 and enough approximation limits in Phase 6 to see how tightly these problems are tied together. If one thread gave way, everything would come loose at once, and so many people have pulled on so many threads.
+
+But I'd bet on it, and betting isn't knowing. If polls could settle this, there wouldn't be a prize.
+
+:::note Recap
+William Gasarch's polls found that 61% (2002), 83% (2012) and 88% (2019) of respondents believed $\mathcal{P} \neq \mathcal{NP}$, with 99% among people known to have thought seriously about it. The samples weren't random, and the 2019 form only offered yes or no.
+
+The main arguments are the failure to find an algorithm for any of thousands of NP-Complete problems, approximation algorithms that never cross the hardness limits, working cryptography, and everyday experience. Donald Knuth is the best-known dissenter.
+
+Expert consensus has been wrong before: $\mathcal{NL} = co\mathcal{NL}$ (1987), $\mathcal{IP} = \mathcal{PSPACE}$ (1990), and in October 2026 the exponential time hypothesis and the 3SUM conjecture.
+:::
+
+---
+
+## Up Next
+
+I planned Post 78 months ago as a calm tour of what researchers are working on. Then this autumn happened.
+
+Since October, computer-generated proofs have been announced for several problems that I described as open in earlier posts, including one that I explained in Post 44 as the algebraic version of $\mathcal{P}$ vs $\mathcal{NP}$. Post 78 goes through what changed, what I have to correct, and what's still open.
+
+---
+
+*Azeon is an open documentation project by Aziz. If you find an error or want to suggest an improvement, open an issue on the GitHub repository linked in the sidebar.*
