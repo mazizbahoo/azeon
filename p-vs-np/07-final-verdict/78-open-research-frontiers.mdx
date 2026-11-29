@@ -1,0 +1,155 @@
+---
+sidebar_position: 4
+title: "Open Research Frontiers"
+description: "What researchers are working on, what changed this autumn when AI systems started proving open conjectures, which of my earlier posts are now out of date, and why P vs NP is still open."
+tags: [final-verdict, open-problems, vp-vs-vnp, unique-games, meta-complexity, pspace, lean, research]
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+# Open Research Frontiers
+
+When I planned this post, it was going to be a quiet list of open problems. I have to do it differently, because since September several of them have stopped being open.
+
+I'll start with that, including the places where my own earlier posts are now out of date. Then I'll get to the problems that are still standing. The biggest one is.
+
+---
+
+## What Happened This Autumn
+
+Until this year, new results in complexity theory arrived slowly. In the last three months, two AI companies, OpenAI and Anthropic, have announced a long list of proofs found by their systems. These are the ones that touch this series:
+
+| Announced | Result | Where it came up |
+|---|---|---|
+| October | The **Unique Games Conjecture** is true | Post 65 |
+| October | Random coin flips give no extra power to programs with very little memory ($\mathcal{L} = \mathcal{BPL}$) | A cousin of $\mathcal{P}$ vs $\mathcal{BPP}$, Post 31 |
+| October | The **exponential time hypothesis** is false | Post 74 |
+| November | $\mathcal{VP} \neq \mathcal{VNP}$ | Post 44 |
+
+Many of these proofs were written so that a computer can check them, in a system called **Lean**.
+
+:::info What is Lean?
+Lean is a programming language for proofs. You write a statement and a proof in it, and a small program checks every single step. If one step doesn't follow from the ones before it, the check fails.
+
+It removes most of the doubt about whether the proof is correct. One question is left for humans: does the statement written in Lean really say what we think it says? If a definition is slightly off, Lean will happily confirm a proof of the wrong theorem.
+:::
+
+I should be clear about what I know here. I have **not** worked through any of these proofs, and I couldn't. Experts are still reading and simplifying them. I'm relying on people like Lance Fortnow and William Gasarch, who write about all of this on their blog, *Computational Complexity*, and who treat these results as very likely correct while the checking goes on.
+
+---
+
+## Two Corrections
+
+<Tabs>
+  <TabItem value="vc" label="Post 65: Vertex Cover" default>
+
+I wrote that the Unique Games Conjecture is "unproven, but it's been incredibly productive". That was right when I published it, three days before the announcement.
+
+In 2008, Khot and Regev showed that **if** the conjecture holds, no polynomial-time algorithm can approximate Vertex Cover better than a factor of 2 if $\mathcal{P} \neq \mathcal{NP}$. If the new proof is correct, the "if" is gone. So no fast algorithm can have a better guarantee than "put cameras on both ends of any unwatched road", unless $\mathcal{P} = \mathcal{NP}$.
+
+I love that. It's the least clever rule in the whole series.
+
+  </TabItem>
+  <TabItem value="vp" label="Post 44: permanent and determinant">
+
+I described $\mathcal{VP}$ vs $\mathcal{VNP}$ as the algebraic version of $\mathcal{P}$ vs $\mathcal{NP}$, and as open. On 23 November, Anthropic announced a proof that they're different, checked in Lean, and OpenAI announced its own within hours.
+
+It means that the permanent really can't be computed by any polynomial-size formula or circuit made of additions and multiplications. The determinant can. All that separates the two is some minus signs.
+
+  </TabItem>
+</Tabs>
+
+---
+
+## So Why Isn't P vs NP Solved?
+
+$\mathcal{VP} \neq \mathcal{VNP}$ looks so much like $\mathcal{P} \neq \mathcal{NP}$ that I had to read about it several times before I understood why one doesn't give you the other.
+
+The reason is what the machine is allowed to do. An algebraic circuit can only add and multiply. It treats its inputs as unknown numbers and never looks at them. A real computer can look at the individual bits, compare them, and do something different in each case. Every algorithm in this series that says "if this, then that" uses something an algebraic circuit doesn't have.
+
+Proving that a weaker machine can't do something doesn't show that a stronger machine can't.
+
+The size of the result says something too. The new proof shows that the permanent of an $n \times n$ matrix needs circuits of size at least about
+
+$$2^{(\log_2 n)^{4/3}}$$
+
+ignoring constants. Is that more than polynomial? A polynomial $n^k$ can be written as $2^{k \log_2 n}$, so compare the exponents: $(\log_2 n)^{4/3}$ against $k \log_2 n$. The first is bigger as soon as $\log_2 n > k^3$.
+
+- For $k = 2$, that's $\log_2 n > 8$, so $n > 256$.
+- For $k = 4$, that's $\log_2 n > 64$, so $n > 2^{64}$.
+
+For every fixed $k$ it wins in the end, which is what the theorem needs. But it only just beats the polynomials, and it's very far from the exponential size that people believe is the truth.
+
+There's another surprise. **Geometric Complexity Theory** (Posts 44 and 45) was built to separate the permanent from the determinant with deep algebraic geometry. According to Fortnow, the new proof uses essentially none of it. One of its ingredients is diagonalization, the oldest tool we have, from Post 46.
+
+---
+
+## What's Still Open
+
+As I write this, all of the following are unsolved.
+
+<Tabs>
+  <TabItem value="pnp" label="P vs NP" default>
+
+Still open. Fortnow's comment on the new results was that settling it "remains far out of reach for man or machine".
+
+The three barriers from Phase 4 are theorems. They apply to a computer looking for a proof in the same way that they apply to a person.
+
+  </TabItem>
+  <TabItem value="pspace" label="P vs PSPACE">
+
+Post 28 said that nobody can even prove $\mathcal{P} \neq \mathcal{PSPACE}$, and that's still true. But there was real movement in 2025, from a human.
+
+Ryan Williams, who also proved the theorem in Post 50, showed that anything a multitape Turing machine can do in $t$ steps can be done using only about $\sqrt{t \log t}$ cells of memory. For a million steps, that's roughly 4,500 cells. The previous record, from the 1970s, was about $t / \log t$, which for a million steps is around 50,000.
+
+So memory is more powerful than anyone had managed to show. If you could push $\sqrt{t}$ down to an arbitrarily small power of $t$, you'd get $\mathcal{P} \neq \mathcal{PSPACE}$.
+
+  </TabItem>
+  <TabItem value="meta" label="Meta-complexity">
+
+This area studies the difficulty of questions **about** difficulty. For example: given the truth table of a function, how small is the smallest circuit that computes it? That's the **Minimum Circuit Size Problem**.
+
+It's in $\mathcal{NP}$, but nobody knows if it's NP-Complete, even though people were already wondering about it in the Soviet Union before Cook's paper.
+
+What makes it exciting is a link to cryptography. In 2020, Yanyi Liu and Rafael Pass proved that one-way functions exist **exactly when** a certain problem of this type, about how far a string can be compressed, is hard on average. In 2022, Shuichi Hirahara proved that a version of the circuit problem with some entries left blank is NP-Hard, under randomized reductions. If the two lines of work ever meet, they could rule out some of the worlds in Post 76.
+
+  </TabItem>
+  <TabItem value="lower" label="Circuit lower bounds">
+
+Post 39 explained that $\mathcal{P} \neq \mathcal{NP}$ would follow if some problem in $\mathcal{NP}$ needed circuits of more than polynomial size. For ordinary circuits made of AND, OR and NOT gates, the best proven lower bound for a specific problem like that is still only a small multiple of $n$.
+
+We believe the truth is exponential and we can prove "a bit more than $3n$". I don't know a wider gap between belief and proof anywhere.
+
+  </TabItem>
+</Tabs>
+
+---
+
+## Will a Computer Solve It?
+
+A year ago I would have called that a silly question, and I'm not sure any more.
+
+What I can say is what the pattern looks like so far. In October, OpenAI's system was given a large collection of open problems, and it solved fewer than one in ten. That's an incredible number of solved problems, and it also means that more than nine in ten resisted. Fortnow wrote that he still believes $\mathcal{P}$ vs $\mathcal{NP}$ needs new techniques that AI won't come up with on its own. He also wrote that he has given up predicting what AI will prove next.
+
+There's something funny about it from the point of view of this series. In Post 75, "a machine that finds proofs" was one of the main consequences of $\mathcal{P} = \mathcal{NP}$. Now we have machines that find some proofs, and $\mathcal{P}$ vs $\mathcal{NP}$ is untouched. It's the lesson of Phase 6 again. You don't need a method that solves every case to solve a lot of the cases that matter.
+
+And a proof that no person understands leaves something missing. I started this project because I wanted to **understand** why the problem is hard. If the answer arrived tomorrow as millions of lines of Lean, I'd be amazed, and then I'd want somebody to explain it.
+
+:::note Recap
+In autumn 2026, AI systems from OpenAI and Anthropic produced proofs, many of them checked in **Lean**, of the Unique Games Conjecture, $\mathcal{L} = \mathcal{BPL}$ and $\mathcal{VP} \neq \mathcal{VNP}$, and a refutation of the exponential time hypothesis. Experts are still studying them. If they hold, Post 65's factor of 2 for Vertex Cover is the best possible, and Post 44's algebraic version of $\mathcal{P}$ vs $\mathcal{NP}$ is settled.
+
+$\mathcal{P}$ vs $\mathcal{NP}$ itself is still open. Algebraic circuits can only add and multiply, so a lower bound against them doesn't carry over to real computers.
+
+Other open fronts: $\mathcal{P}$ vs $\mathcal{PSPACE}$ (Williams' 2025 result simulates $t$ steps in about $\sqrt{t \log t}$ memory), **meta-complexity** (Liu and Pass 2020, Hirahara 2022) and lower bounds for general circuits.
+:::
+
+---
+
+## Up Next
+
+Two posts to go. Post 79 is for you, if you've read this far and want more than I can give you: books, lectures, papers and things to build, sorted by how much background they need.
+
+---
+
+*Azeon is an open documentation project by Aziz. If you find an error or want to suggest an improvement, open an issue on the GitHub repository linked in the sidebar.*
