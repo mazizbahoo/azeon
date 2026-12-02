@@ -1,0 +1,114 @@
+---
+sidebar_position: 5
+title: "Where to Go From Here"
+description: "Books, free lectures, original papers and small projects for anyone who wants to go further than these posts, sorted by how much background they need."
+tags: [final-verdict, resources, books, lectures, papers, reading-list]
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+# Where to Go From Here
+
+I started Azeon because I couldn't find one place that explained this from zero. These posts are my attempt at that place, but they're a beginning. I've left out most of the proofs, simplified many statements, and stopped where my own understanding stops.
+
+This is the list I'd give to someone who wants to continue. I haven't read all of these from cover to cover. Where I know that something needs more background than this series gives you, I say so.
+
+---
+
+## If You Want One Book
+
+<Tabs>
+  <TabItem value="easy" label="No maths" default>
+
+**Lance Fortnow, *The Golden Ticket: P, NP, and the Search for the Impossible* (2013).** A popular book about $\mathcal{P}$ vs $\mathcal{NP}$ with almost no formulas. It includes a long imagined tour of a world where $\mathcal{P} = \mathcal{NP}$. If you liked Posts 10 and 75, start here.
+
+  </TabItem>
+  <TabItem value="course" label="A first real course">
+
+**Michael Sipser, *Introduction to the Theory of Computation*.** The standard textbook for a first course. It covers automata, Turing machines, the Halting Problem, $\mathcal{NP}$-Completeness and $\mathcal{PSPACE}$, and it's known for explaining the idea of each proof before giving the proof.
+
+It overlaps with Phases 1 to 3 here, and it contains the full arguments that I only sketched.
+
+  </TabItem>
+  <TabItem value="grad" label="The serious one">
+
+**Sanjeev Arora and Boaz Barak, *Computational Complexity: A Modern Approach* (2009).** A graduate textbook. Circuits, interactive proofs, natural proofs, derandomization: most of Phase 4 comes from this world. The authors keep a [free draft](https://theory.cs.princeton.edu/complexity/) online.
+
+Read Sipser first. This one is hard to enter directly.
+
+  </TabItem>
+</Tabs>
+
+---
+
+## If You Liked a Particular Phase
+
+- **Phase 2, NP-Completeness.** Michael Garey and David Johnson, *Computers and Intractability* (1979). It's old and still useful: the back of the book is a catalogue of more than 300 NP-Complete problems. This year Erik Demaine, William Gasarch and Mohammad Hajiaghayi published a modern successor, *Computational Intractability: A Guide to Algorithmic Lower Bounds*, with plenty of puzzles and video games in it. There's a [free draft](https://hardness.mit.edu/) of that one too.
+- **Phase 3, the zoo.** The [Complexity Zoo](https://complexityzoo.net/Complexity_Zoo) is a wiki that lists hundreds of complexity classes. For the quantum part, Scott Aaronson's *Quantum Computing Since Democritus* (2013) is strange and funny.
+- **Phase 4, the barriers.** Aaronson's survey [*P =? NP*](https://www.scottaaronson.com/papers/pnp.pdf) goes through the barriers, GCT and Williams' theorem in one long document. It's more demanding than my posts, and it was written before this year's news.
+- **Phase 5 and 6, the real world.** William Cook, *In Pursuit of the Traveling Salesman* (2012), is about people solving enormous tours exactly. His [TSP website](https://www.math.uwaterloo.ca/tsp/) has the record instances and pictures.
+- **All of it at once.** Avi Wigderson, *Mathematics and Computation* (2019), is a tour of the whole field and its connections with the rest of mathematics.
+
+---
+
+## If You Prefer Watching
+
+Michael Sipser's full course at MIT is free: [Theory of Computation, Fall 2020](https://ocw.mit.edu/courses/18-404j-theory-of-computation-fall-2020/), with video lectures and problem sets. It follows his book.
+
+If you only do one thing from this page, do some of those problem sets. I noticed over and over while writing these posts that I thought I understood a proof until I had to run it on a small example.
+
+---
+
+## The Original Papers
+
+Old papers in this field are often shorter and more readable than you'd expect.
+
+| Paper | Why |
+|---|---|
+| Alan Turing, *On Computable Numbers* (1936) | The machine from Post 3 and the Halting Problem |
+| Stephen Cook, *The Complexity of Theorem-Proving Procedures* (1971) | Where it starts. Eight pages |
+| Richard Karp, *Reducibility Among Combinatorial Problems* (1972) | The 21 problems |
+| Baker, Gill and Solovay, *Relativizations of the P =? NP Question* (1975) | The first barrier |
+| Razborov and Rudich, *Natural Proofs* (1994) | The second barrier |
+| Russell Impagliazzo, *A Personal View of Average-Case Complexity* (1995) | The five worlds from Post 76. Unusually fun |
+
+Begin with Cook's [official problem description](https://www.claymath.org/wp-content/uploads/2022/06/pvsnp.pdf) for the Clay Institute. It's a short document that states the million-dollar question precisely, and after Phase 2 you know almost all the words in it.
+
+---
+
+## Things to Build
+
+Reading only gets you so far with this subject. These are small projects, roughly in order of difficulty:
+
+1. **Sudoku as SAT.** Write a program that turns a Sudoku into clauses (Post 23), and give the result to a free solver such as [MiniSat](http://minisat.se/). It's a strange feeling when a program that knows nothing about Sudoku solves one.
+2. **Your own SAT solver.** Plain DPLL with unit propagation, the version we ran by hand in Post 74, fits in well under a hundred lines of Python. Then add clause learning and compare.
+3. **TSP, three ways.** Brute force, 2-opt (Post 71) and simulated annealing (Post 72) on the same random cities. Find the size where brute force becomes hopeless on your own computer.
+4. **A reduction.** Take a puzzle game you like and try to prove that it's NP-Hard. Post 24 shows the kind of argument you need. Someone may have done it already, but don't look first.
+
+---
+
+## Keeping Up
+
+- [**Computational Complexity**](https://blog.computationalcomplexity.org/), by Lance Fortnow and William Gasarch. It's been running since 2002, and it's the best place I know to follow news like this autumn's.
+- [**Shtetl-Optimized**](https://scottaaronson.blog/), by Scott Aaronson. Quantum computing, complexity, and a lot else.
+
+:::caution Before You Write a Proof
+If all of this makes you want to try solving $\mathcal{P}$ vs $\mathcal{NP}$, try. You'll learn a lot. But read Post 48 first, and check your idea against its list. If your proof would also work for 2-SAT, or in a world with oracles, it has a mistake in it, and it's much nicer to find that yourself.
+:::
+
+:::note Recap
+Start with Fortnow's *The Golden Ticket* if you want a story, Sipser's textbook and free MIT lectures if you want a course, and Arora and Barak if you want the research side. Cook's problem description for the Clay Institute is short and readable after Phase 2.
+
+Do exercises and build something. A small SAT solver is the project I'd recommend most.
+:::
+
+---
+
+## Up Next
+
+Post 80 is the last one. It looks back at what I promised in Post 1, says what I understand now that I didn't then, and has an index of all 80 posts.
+
+---
+
+*Azeon is an open documentation project by Aziz. If you find an error or want to suggest an improvement, open an issue on the GitHub repository linked in the sidebar.*
