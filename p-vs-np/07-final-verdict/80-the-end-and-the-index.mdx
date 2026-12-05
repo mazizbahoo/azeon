@@ -1,0 +1,183 @@
+---
+sidebar_position: 6
+title: "The End, and the Index"
+description: "The last post. What I promised in Post 1, what I understand now that I didn't in March, what I still don't, and links to all 80 posts."
+tags: [final-verdict, conclusion, index, p-vs-np, learning-in-public]
+---
+
+# The End, and the Index
+
+In Post 1 I wrote the question like this:
+
+> **If the solution to a problem can be *verified* quickly, can it also be *solved* quickly?**
+
+That was in March. It's December now, this is the last of 80 posts, and I can tell you the answer: nobody knows.
+
+I knew it would end like that. I said in Post 1 that I wasn't going to solve anything. What has changed is how much I can see behind that one sentence.
+
+---
+
+## The Whole Thing on One Page
+
+If I had to explain the 79 posts before this one to someone, it would go something like this.
+
+A computer follows an algorithm, and a Turing machine is a precise way of saying what that means. We call an algorithm fast if its number of steps is a polynomial in the size of the input, because exponentials get out of hand almost immediately. $\mathcal{P}$ is the set of problems we can solve fast. $\mathcal{NP}$ is the set of problems whose solutions we can check fast.
+
+Thousands of problems in $\mathcal{NP}$ turn out to be the same problem in different clothes. Scheduling, routing, packing, colouring maps, Sudoku and Minesweeper can all be translated into one another. Solve one of them fast and you've solved them all, and then $\mathcal{P} = \mathcal{NP}$.
+
+Nobody has done it, and almost nobody thinks it's possible. But proving that it's impossible means ruling out every algorithm that could ever exist, and we have theorems saying that our main proof methods can't do it.
+
+In the meantime, the world runs on these problems. Encryption needs some of them to be hard. Airlines, chip designers and delivery companies need to deal with the hard ones anyway, and they do it by giving something up: a little quality, a guarantee, or a promise about time.
+
+---
+
+## What I Got Wrong Along the Way
+
+Post 1 promised that I'd be honest about being confused. Looking back, these are the ideas I started with that turned out to be wrong.
+
+**"It's unsolved because people haven't tried hard enough."** I admitted that one in Post 10. Phase 4 cured me of it. The barriers are proofs about proofs, and I didn't know such a thing existed.
+
+**"NP-Hard means you can't solve it."** It means that nobody has a method that's fast on **every** input. Post 74 has solvers that handle enormous formulas, and Post 20 mentioned a tour through 85,900 points that was solved exactly.
+
+**"If $\mathcal{P} \neq \mathcal{NP}$, encryption is safe."** Post 76. There are four worlds behind that statement, and in two of them it isn't.
+
+**"This field moves slowly."** When I published Post 1, six of the seven Millennium Problems were open. Since September, proofs have been announced for two of them, the Navier–Stokes equations and the Riemann Hypothesis, and people are still checking them. Two things that I described as open in this series have been settled since I wrote about them (Post 78). $\mathcal{P}$ vs $\mathcal{NP}$ is still there.
+
+---
+
+## What I Still Don't Understand
+
+I can follow the statement of the natural proofs barrier, but I couldn't have come up with it, and I'm not sure I could rebuild the proof without looking. Geometric Complexity Theory I understand only from the outside. I explained what it's trying to do, and the mathematics it uses is years ahead of me. The same is true of the new proofs from this autumn.
+
+I also don't have a good answer to the question from Post 74: why are real problems so much easier than the worst case? It might be the question I'd most like to work on.
+
+---
+
+## Is P Equal to NP?
+
+I said what I believe in Post 77. I think they're different.
+
+In the first blog post on this site I wrote that the truth is already fixed, and that we just haven't built the mathematics to reach it yet. I'd still write that. There is one correct answer, it was correct before Cook asked the question in 1971, and it doesn't care about polls.
+
+I'd like to be around when somebody finds it.
+
+---
+
+## What Happens to Azeon Now
+
+The P vs NP project is finished in the sense that all 80 posts exist. It isn't finished in the sense of being perfect. If you find a mistake, please open an issue and I'll fix it. That goes for old posts too, and especially for the ones that this year's results have overtaken.
+
+Azeon was always meant to hold more than one project. I don't know yet what the next one will be. It will be something I don't understand.
+
+If you read all of this, or only one post that helped you with an exam, thank you.
+
+---
+
+## The Index
+
+If you're new here, start with Post 1 and read in order, because each phase uses the words from the one before. If you only have time for ten posts, I'd pick 1, 8, 9, 11, 12, 20, 37, 52, 74 and 76.
+
+### Phase 1: Foundations
+
+1. [The Millennium Prize](../01-foundations/01-introduction-to-the-millennium-prize.mdx)
+2. [What is an Algorithm?](../01-foundations/02-what-is-an-algorithm.mdx)
+3. [The Turing Machine](../01-foundations/03-the-turing-machine-explained.mdx)
+4. [A Nondeterministic Machine](../01-foundations/04-deterministic-vs-nondeterministic.mdx)
+5. [The Big-O Notation](../01-foundations/05-big-o-notation.mdx)
+6. [Exponential Explosions](../01-foundations/06-exponential-explosions.mdx)
+7. [Defining the Class P](../01-foundations/07-defining-the-class-p.mdx)
+8. [Defining the Class NP](../01-foundations/08-defining-the-class-np.mdx)
+9. [Solving vs. Verifying](../01-foundations/09-solving-vs-verifying.mdx)
+10. [The Core Question](../01-foundations/10-the-core-question-does-p-equal-np.mdx)
+
+### Phase 2: NP-Completeness
+
+11. [Reductions](../02-np-completeness/11-polynomial-time-reductions.mdx)
+12. [The Cook-Levin Theorem](../02-np-completeness/12-the-cook-levin-theorem.mdx)
+13. [The SAT Problem](../02-np-completeness/13-the-sat-problem.mdx)
+14. [3-SAT: The Building Block](../02-np-completeness/14-3-sat-the-building-block.mdx)
+15. [The Clique Problem](../02-np-completeness/15-the-clique-problem.mdx)
+16. [The Vertex Cover Problem](../02-np-completeness/16-vertex-cover.mdx)
+17. [The Independent Set Problem](../02-np-completeness/17-independent-set.mdx)
+18. [Graph Coloring](../02-np-completeness/18-graph-coloring.mdx)
+19. [Hamiltonian Cycle](../02-np-completeness/19-hamiltonian-cycle.mdx)
+20. [The Traveling Salesman Problem](../02-np-completeness/20-the-traveling-salesman-problem.mdx)
+21. [The Knapsack Problem](../02-np-completeness/21-the-knapsack-problem.mdx)
+22. [Subset Sum](../02-np-completeness/22-subset-sum.mdx)
+23. [NP-Completeness in Sudoku](../02-np-completeness/23-np-completeness-in-sudoku.mdx)
+24. [NP-Completeness in Minesweeper](../02-np-completeness/24-np-completeness-in-minesweeper.mdx)
+
+### Phase 3: Complexity Zoo
+
+25. [The Class coNP](../03-complexity-zoo/25-the-class-conp.mdx)
+26. [Tautologies and coNP-Completeness](../03-complexity-zoo/26-tautologies-and-conp-completeness.mdx)
+27. [NP-Hard vs. NP-Complete](../03-complexity-zoo/27-np-hard-vs-np-complete.mdx)
+28. [The Class PSPACE](../03-complexity-zoo/28-the-class-pspace.mdx)
+29. [EXP: Exponential Time](../03-complexity-zoo/29-exp-exponential-time.mdx)
+30. [Chess and Go Are in EXP](../03-complexity-zoo/30-chess-and-go-are-in-exp.mdx)
+31. [Randomized Algorithms (BPP)](../03-complexity-zoo/31-randomized-algorithms-bpp.mdx)
+32. [Quantum Computing and BQP](../03-complexity-zoo/32-quantum-computing-and-bqp.mdx)
+33. [Shor's Algorithm](../03-complexity-zoo/33-shors-algorithm.mdx)
+34. [Will Quantum Computers Solve NP?](../03-complexity-zoo/34-will-quantum-computers-solve-np.mdx)
+
+### Phase 4: Failed Proofs
+
+35. [Why Haven't We Solved It?](../04-failed-proofs/35-why-havent-we-solved-it.mdx)
+36. [Turing Machines with Oracles](../04-failed-proofs/36-turing-machines-with-oracles.mdx)
+37. [The Relativization Barrier](../04-failed-proofs/37-the-relativization-barrier.mdx)
+38. [Limits of Relativization](../04-failed-proofs/38-limits-of-relativization.mdx)
+39. [Circuit Complexity Primer](../04-failed-proofs/39-circuit-complexity-primer.mdx)
+40. [The Natural Proofs Barrier](../04-failed-proofs/40-the-natural-proofs-barrier.mdx)
+41. [Cryptography vs. Natural Proofs](../04-failed-proofs/41-cryptography-vs-natural-proofs.mdx)
+42. [Interactive Proof Systems](../04-failed-proofs/42-interactive-proof-systems.mdx)
+43. [The Algebrization Barrier](../04-failed-proofs/43-the-algebrization-barrier.mdx)
+44. [Geometric Complexity Theory (GCT)](../04-failed-proofs/44-geometric-complexity-theory.mdx)
+45. [The Challenges of GCT](../04-failed-proofs/45-the-challenges-of-gct.mdx)
+46. [Diagonalization Techniques](../04-failed-proofs/46-diagonalization-techniques.mdx)
+47. [Why Diagonalization Fails for P vs NP](../04-failed-proofs/47-why-diagonalization-fails.mdx)
+48. [Common Flaws in Amateur Proofs](../04-failed-proofs/48-common-flaws-in-amateur-proofs.mdx)
+49. [The Burden of Proof](../04-failed-proofs/49-the-burden-of-proof.mdx)
+50. [Summary of the Barriers](../04-failed-proofs/50-summary-of-the-barriers.mdx)
+
+### Phase 5: Real-World Impact
+
+51. [P vs NP in the Boardroom](../05-real-world-impact/51-p-vs-np-in-the-boardroom.mdx)
+52. [Modern Cryptography (RSA)](../05-real-world-impact/52-modern-cryptography-rsa.mdx)
+53. [Hash Functions & Passwords](../05-real-world-impact/53-hash-functions-and-passwords.mdx)
+54. [Supply Chain Logistics](../05-real-world-impact/54-supply-chain-logistics.mdx)
+55. [Airline Crew Scheduling](../05-real-world-impact/55-airline-crew-scheduling.mdx)
+56. [Resource Allocation in SaaS](../05-real-world-impact/56-resource-allocation-in-saas.mdx)
+57. [Machine Learning Constraints](../05-real-world-impact/57-machine-learning-constraints.mdx)
+58. [Computational Biology](../05-real-world-impact/58-computational-biology.mdx)
+59. [Financial Modeling & Markets](../05-real-world-impact/59-financial-modeling-and-markets.mdx)
+60. [Circuit Board Design](../05-real-world-impact/60-circuit-board-design.mdx)
+61. [Social Media Graph Algorithms](../05-real-world-impact/61-social-media-graph-algorithms.mdx)
+62. [The Cost of Inefficiency](../05-real-world-impact/62-the-cost-of-inefficiency.mdx)
+
+### Phase 6: Heuristics
+
+63. [Coping with NP-Hardness](../06-heuristics/63-coping-with-np-hardness.mdx)
+64. [Approximation Algorithms](../06-heuristics/64-approximation-algorithms.mdx)
+65. [Approximating Vertex Cover](../06-heuristics/65-approximating-vertex-cover.mdx)
+66. [TSP and the Triangle Inequality](../06-heuristics/66-tsp-and-the-triangle-inequality.mdx)
+67. [PTAS and FPTAS](../06-heuristics/67-ptas-and-fptas.mdx)
+68. [Greedy Algorithms](../06-heuristics/68-greedy-algorithms.mdx)
+69. [The Fractional Knapsack](../06-heuristics/69-the-fractional-knapsack.mdx)
+70. [Dynamic Programming Limits](../06-heuristics/70-dynamic-programming-limits.mdx)
+71. [Local Search Algorithms](../06-heuristics/71-local-search-algorithms.mdx)
+72. [Simulated Annealing](../06-heuristics/72-simulated-annealing.mdx)
+73. [Genetic Algorithms](../06-heuristics/73-genetic-algorithms.mdx)
+74. [How SAT Solvers Work](../06-heuristics/74-how-sat-solvers-work.mdx)
+
+### Phase 7: Final Verdict
+
+75. [If P = NP](./75-if-p-equals-np.mdx)
+76. [If P ≠ NP](./76-if-p-does-not-equal-np.mdx)
+77. [What the Experts Believe](./77-what-the-experts-believe.mdx)
+78. [Open Research Frontiers](./78-open-research-frontiers.mdx)
+79. [Where to Go From Here](./79-where-to-go-from-here.mdx)
+80. This post
+
+---
+
+*Azeon is an open documentation project by Aziz. If you find an error or want to suggest an improvement, open an issue on the GitHub repository linked in the sidebar.*
