@@ -1,119 +1,46 @@
-<div align="center">
+# Azeon
 
-<br/>
+Azeon is where I write about hard things while I'm still learning them.
 
-```
- █████╗ ███████╗███████╗ ██████╗ ███╗   ██╗
-██╔══██╗╚══███╔╝██╔════╝██╔═══██╗████╗  ██║
-███████║  ███╔╝ █████╗  ██║   ██║██╔██╗ ██║
-██╔══██║ ███╔╝  ██╔══╝  ██║   ██║██║╚██╗██║
-██║  ██║███████╗███████╗╚██████╔╝██║ ╚████║
-╚═╝  ╚═╝╚══════╝╚══════╝ ╚═════╝ ╚═╝  ╚═══╝
-```
+The first project is **P vs NP**, a question that has been open since 1971 and has a million-dollar prize on it. I looked for one place that explained it properly from zero and couldn't find it, so I wrote one. It starts with what an algorithm is, and you don't need any background to follow it.
 
-### *An independent, public investigation into the P vs NP problem.*
+Read it here: https://mazizbahoo.github.io/azeon
 
-[![Status](https://img.shields.io/badge/Status-Active-brightgreen?style=flat-square)]()
-[![License](https://img.shields.io/badge/License-MIT-blue?style=flat-square)]()
+## What it covers
 
-<br/>
+80 posts in 7 phases.
 
-</div>
+1. [Foundations](https://mazizbahoo.github.io/azeon/p-vs-np/foundations): algorithms, Turing machines, Big-O, what P and NP mean
+2. [NP-Completeness](https://mazizbahoo.github.io/azeon/p-vs-np/np-completeness): reductions, SAT, the Traveling Salesman, Sudoku, Minesweeper
+3. [Complexity Zoo](https://mazizbahoo.github.io/azeon/p-vs-np/complexity-zoo): coNP, PSPACE, EXP, randomness, quantum computing
+4. [Failed Proofs](https://mazizbahoo.github.io/azeon/p-vs-np/failed-proofs): why nobody has solved it yet
+5. [Real-World Impact](https://mazizbahoo.github.io/azeon/p-vs-np/real-world-impact): encryption, delivery routes, protein folding
+6. [Heuristics](https://mazizbahoo.github.io/azeon/p-vs-np/heuristics): what people do when a problem is too hard to solve exactly
+7. [Final Verdict](https://mazizbahoo.github.io/azeon/p-vs-np/final-verdict): what each answer would mean, what the experts think, and a full index
 
----
+Most posts have a figure you can click around in.
 
-## What is Azeon?
+## Run it locally
 
-**Azeon** is an open research log — one student's documented attempt to seriously engage with the **P vs NP problem**, one of the seven Millennium Prize Problems in mathematics and arguably the most important unsolved question in computer science.
-
-This is not a textbook summary. It's a living archive of:
-
-- Original proof attempts and where they break down
-- Analysis of complexity class boundaries
-- Logical contradictions encountered during investigation
-- The questions nobody has cleanly answered yet
-
-Everything is documented in public, in real time, as the research happens.
-
----
-
-## Why This Exists
-
-Most research on P vs NP happens behind paywalls, inside universities, or in papers dense enough to require a PhD to read. Very little of the *process* — the dead ends, the restructured assumptions, the moments of clarity — ever gets published.
-
-Azeon exists to change that, at least for one researcher.
-
-I started this as a first-year ICS student in Lahore, Pakistan. No lab. No supervisor. No institutional backing. Just a problem I couldn't stop thinking about, and the decision to work through it in public.
-
-If I'm wrong, the archive will show exactly where and why. If something interesting emerges, it'll be here first.
-
----
-
-## Research Log
-
-Two New posts are published **every week**. The full archive lives on the Azeon website — every proof attempt, contradiction, and insight, in the order it happened.
-
-**[Read the research →](https://mazizbahoo.github.io/azeon/p-vs-np/foundations)**
-
----
-
-## Repository Structure
-
-```
-azeon/
-├── p-vs-np/
-│   ├── foundations/
-│   ├── np-completeness/
-│   └── complexity-zoo/
-├── static/
-└── docusaurus.config.js
-```
-
----
-
-## Running Locally
+You need Node 20 or newer.
 
 ```bash
 git clone https://github.com/mazizbahoo/azeon.git
 cd azeon
 npm install
-npm run start
+npm start
 ```
 
-The site will be live at `http://localhost:3000`.
+The posts are in `p-vs-np/`, the blog is in `blog/`, and the interactive figures are in `src/components/`. The site is built with [Docusaurus](https://docusaurus.io).
 
----
+## Found a mistake?
 
-## Follow the Research
+[Open an issue](https://github.com/mazizbahoo/azeon/issues). I'm learning this as I go, so there will be some. This is a solo project, so I'm not taking pull requests right now.
 
-This project is updated regularly. The best ways to follow along:
+## About me
 
-- ⭐ **Star this repo** — you'll get notified of new posts
-- 🌐 **Website**: [Azeon](https://mazizbahoo.github.io/azeon) — full documentation
+I'm Aziz, a CS student at Forman Christian College in Lahore, Pakistan. When I'm not doing this I'm probably solving a Rubik's cube.
 
----
+## License
 
-## Contribution
-
-This is a **solo research project**. I'm not accepting pull requests or co-authors at this stage — the integrity of the investigation depends on it being a single, consistent line of reasoning.
-
-That said, if you spot a logical error or have a reference worth reading, open an **Issue**. Serious feedback is always welcome.
-
----
-
-## About the Researcher
-
-**Muhammad Aziz** — First-year ICS student (CS, Physics, Mathematics) at Forman Christian College, Lahore, Pakistan. Started asking questions about computational complexity that didn't have easy answers. Still asking them.
-
----
-
-<div align="center">
-
-*"The question is not whether P equals NP.*
-*The question is what we learn while finding out."*
-
-<br/>
-
-[![Star this repo](https://img.shields.io/github/stars/mazizbahoo/azeon?style=social)](https://github.com/mazizbahoo/azeon)
-
-</div>
+[MIT](LICENSE)
